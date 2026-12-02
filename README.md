@@ -2,6 +2,8 @@
 
 [battlebrothers.academy](https://battlebrothers.academy/)
 
+[Development guide](./development.md)
+
 [![Netlify status](https://api.netlify.com/api/v1/badges/cba24033-4bc9-404c-9da7-9fdba32424d4/deploy-status)](https://app.netlify.com/projects/battle-brothers-browser/deploys)
 [![Web status](https://img.shields.io/website?url=https%3A%2F%2Fbattlebrothers.academy%2F&label=web%20status&style=flat&labelColor=545A61&color=BEF9C6)](https://battlebrothers.academy/)
 

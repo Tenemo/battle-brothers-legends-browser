@@ -1,11 +1,12 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
 [build]
 command = "pnpm build:netlify"
 edge_functions = "netlify/generated-edge-functions"
 publish = "dist"
 
 [build.environment]
-NODE_VERSION = "24.18.0"
-PNPM_VERSION = "11.17.0"
+NODE_VERSION = "24.23.0"
+PNPM_VERSION = "12.25.1"
 
 [dev]
 command = "pnpm dev"

@@ -2,7 +2,7 @@ import {
   createSeoStructuredData,
   type SeoStructuredData,
   type SeoStructuredDataImage,
-} from './seo-structured-data'
+} from './seo-structured-data.ts'
 
 type SeoImageMetadata = SeoStructuredDataImage
 
