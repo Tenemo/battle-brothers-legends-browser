@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, 'update/**']
   pull_request:
     branches: [master, main]
   merge_group:
