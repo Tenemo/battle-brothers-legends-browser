@@ -2,6 +2,8 @@
 
 [battlebrothers.academy](https://battlebrothers.academy/)
 
+[Development guide](./development.md)
+
 [![Netlify status](https://api.netlify.com/api/v1/badges/cba24033-4bc9-404c-9da7-9fdba32424d4/deploy-status)](https://app.netlify.com/projects/battle-brothers-browser/deploys)
 [![Web status](https://img.shields.io/website?url=https%3A%2F%2Fbattlebrothers.academy%2F&label=web%20status&style=flat&labelColor=545A61&color=BEF9C6)](https://battlebrothers.academy/)
 
@@ -22,9 +24,3 @@ Use it to:
 - Save, load, and share builds from the browser.
 
 The planner supports [Legends 19.4.22](https://github.com/Battle-Brothers-Legends/Legends-public/releases/tag/19.4.22), using its perk data, game icons, background rules, scenario sources, and dynamic perk group information to keep build planning fast and readable.
-
-## Development
-
-Use the Node.js and pnpm versions specified in `package.json`. Install dependencies with `pnpm install --frozen-lockfile`, run the non-browser checks with `pnpm check:ci:non-e2e`, and run browser tests with `pnpm test:e2e` after installing the required Playwright browsers.
-
-Type checking uses TypeScript 7 through the `typescript-compiler` package alias. The `typescript` alias provides the TypeScript 6 compatibility API required by ESLint and other build tools. Keep the Playwright package and production browser container versions aligned; the test suite checks this pairing.
