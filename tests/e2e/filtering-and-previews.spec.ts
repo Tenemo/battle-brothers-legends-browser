@@ -25,6 +25,7 @@ test('switches active categories and scoped perk groups, then clears everything 
   const categoryHeaderHeightBeforeSelection = await categoriesHeading.evaluate(
     (element) => element.parentElement?.getBoundingClientRect().height ?? 0,
   )
+  // DOMRect measurements can differ by floating-point rounding after scrolling.
 
   await expect(page.getByRole('button', { name: 'Show all categories' })).toHaveAttribute(
     'aria-pressed',
@@ -40,7 +41,7 @@ test('switches active categories and scoped perk groups, then clears everything 
         (element) => element.parentElement?.getBoundingClientRect().height ?? 0,
       ),
     )
-    .toBe(categoryHeaderHeightBeforeSelection)
+    .toBeCloseTo(categoryHeaderHeightBeforeSelection, 3)
   await page.getByRole('button', { name: 'Clear category selection' }).click()
   await expect(page.getByTestId('perk-group-heading')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Enable category Traits' })).toBeVisible()
@@ -51,7 +52,7 @@ test('switches active categories and scoped perk groups, then clears everything 
         (element) => element.parentElement?.getBoundingClientRect().height ?? 0,
       ),
     )
-    .toBe(categoryHeaderHeightBeforeSelection)
+    .toBeCloseTo(categoryHeaderHeightBeforeSelection, 3)
 
   await enableCategory(page, 'Traits')
   await disableCategory(page, 'Traits')

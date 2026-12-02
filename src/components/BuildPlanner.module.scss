@@ -632,7 +632,7 @@
     border-left: var(--primitive-length-1px) solid var(--border-overlay);
     border-radius: 0 calc(var(--radius-lg) - var(--primitive-length-1px))
       calc(var(--radius-lg) - var(--primitive-length-1px)) 0;
-    overflow: hidden;
+    overflow: clip;
     visibility: hidden;
     pointer-events: none;
   }

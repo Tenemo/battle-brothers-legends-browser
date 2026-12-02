@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { normalizePath, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
-import { injectRootSeoIntoHtml } from './src/lib/seo-metadata'
+import { injectRootSeoIntoHtml } from './src/lib/seo-metadata.ts'
 
 const commitShaPattern = /^[0-9a-f]{7,40}$/i
 const packageJsonUrl = new URL('./package.json', import.meta.url)

@@ -328,6 +328,7 @@ export async function collectVirtualizedTextContentInScrollContainer({
   const seenTextContent = new Set<string>()
 
   await expect(scrollContainer).toBeVisible()
+  await scrollContainer.scrollIntoViewIfNeeded()
   await scrollContainer.evaluate((element) => {
     const scrollElement = element as HTMLElement
 
@@ -354,12 +355,23 @@ export async function collectVirtualizedTextContentInScrollContainer({
       collectedTextContent.push(textContent)
     }
 
-    const scrollMetrics = await scrollContainer.evaluate((element) => {
+    const scrollMetrics = await scrollContainer.evaluate((element, itemSelector) => {
       const scrollElement = element as HTMLElement
       const scrollTopBeforeStep = scrollElement.scrollTop
       const maximumScrollTop = Math.max(0, scrollElement.scrollHeight - scrollElement.clientHeight)
       const scrollDelta = Math.max(160, scrollElement.clientHeight * 0.65)
-      const nextScrollTop = Math.min(maximumScrollTop, scrollTopBeforeStep + scrollDelta)
+      const renderedItems = scrollElement.querySelectorAll(itemSelector)
+      const lastRenderedItem = renderedItems.item(renderedItems.length - 1)
+      const lastRenderedItemTop = lastRenderedItem
+        ? scrollTopBeforeStep +
+          lastRenderedItem.getBoundingClientRect().top -
+          scrollElement.getBoundingClientRect().top
+        : scrollTopBeforeStep
+      // Overscan rows were already collected. Retain the last row as overlap on the next step.
+      const nextScrollTop = Math.min(
+        maximumScrollTop,
+        Math.max(scrollTopBeforeStep + scrollDelta, lastRenderedItemTop),
+      )
 
       scrollElement.scrollTop = nextScrollTop
 
@@ -368,7 +380,7 @@ export async function collectVirtualizedTextContentInScrollContainer({
         scrollTopAfterStep: scrollElement.scrollTop,
         scrollTopBeforeStep,
       }
-    })
+    }, selector)
 
     if (
       scrollMetrics.scrollTopAfterStep >= scrollMetrics.maximumScrollTop ||
