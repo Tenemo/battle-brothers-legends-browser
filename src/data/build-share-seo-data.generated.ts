@@ -1479,7 +1479,7 @@ export const buildShareSeoData = {
       perkName: 'Zombie bite',
     },
   ],
-  referenceVersion: '19.4.22',
+  referenceVersion: '19.4.23',
 } satisfies BuildShareSeoData
 
 export type { BuildShareSeoPerkRecord }

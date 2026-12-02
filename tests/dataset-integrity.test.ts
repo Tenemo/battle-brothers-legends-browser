@@ -257,7 +257,7 @@ describe('generated dataset integrity', () => {
       (background) => background.backgroundId === 'background.executioner',
     )
 
-    expect(legendsBackgroundFitDataset.referenceVersion).toBe('19.4.22')
+    expect(legendsBackgroundFitDataset.referenceVersion).toBe('19.4.23')
     expect(executionerBackground).toMatchObject({
       backgroundName: 'Executioner',
       dailyCost: 12,
