@@ -133,6 +133,9 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host
+    env:
+      # Firefox requires a home directory owned by the container user.
+      HOME: /root
     timeout-minutes: 30
     strategy:
       fail-fast: false
