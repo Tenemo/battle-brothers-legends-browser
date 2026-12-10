@@ -2036,3 +2036,33 @@ test('does not stretch the background search field on tall desktop screens', asy
     )
     .toBeLessThanOrEqual(24)
 })
+
+for (const viewport of [
+  { width: 2560, height: 1313 },
+  { width: 1366, height: 768 },
+]) {
+  test(
+    'browses backgrounds with no picks or search at ' + viewport.width + 'px',
+    async ({ page }) => {
+      await gotoBuildPlanner(page, viewport)
+      const panel = getBackgroundFitPanel(page)
+      if (viewport.width === 1366)
+        await panel.getByRole('button', { name: 'Expand background fit' }).click()
+      await expect(panel.getByLabel('Search backgrounds')).toHaveValue('')
+      const cards = panel.getByTestId('background-fit-card')
+      await expect(cards.nth(1)).toBeInViewport()
+      const first = cards.first()
+      const name = await first.getByRole('heading', { level: 3 }).innerText()
+      await first.getByRole('button').click()
+      await expect(
+        getDetailPanel(page).getByRole('heading', { level: 2, name, exact: true }),
+      ).toBeVisible()
+      await panel.getByLabel('Search backgrounds').fill('Apprentice')
+      await expect(
+        cards.first().getByRole('heading', { name: 'Apprentice', exact: true }),
+      ).toBeVisible()
+      await panel.getByLabel('Search backgrounds').fill('')
+      await expect(cards.nth(1)).toBeInViewport()
+    },
+  )
+}

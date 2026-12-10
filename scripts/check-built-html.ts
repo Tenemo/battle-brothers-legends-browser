@@ -12,7 +12,9 @@ await auditPlanner('html', async (baseUrl, reports) => {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
     for (const { name, route } of auditPages) {
-      const page = await browser.newPage({ viewport: { width: 1366, height: 800 } })
+      const page = await browser.newPage({
+        viewport: { width: name === 'home' ? 1600 : 1366, height: 800 },
+      })
       const url = new URL(route, baseUrl)
       const response = await page.goto(url.href)
       if (!response?.ok()) throw new Error('Failed to fetch ' + url.href)
@@ -88,8 +90,8 @@ await auditPlanner('html', async (baseUrl, reports) => {
       if (name === 'dense-build') {
         const expand = page.getByRole('button', { name: 'Expand background fit' })
         if (await expand.isVisible()) await expand.click()
-        await page.getByTestId('background-fit-card').first().waitFor()
       }
+      await page.getByTestId('background-fit-card').first().waitFor()
       await save('interactive', await page.content())
       if (name === 'dense-build') {
         await page.getByTestId('background-fit-card').first().getByRole('button').first().click()

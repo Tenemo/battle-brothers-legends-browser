@@ -250,7 +250,7 @@ export function PlannerExperience() {
     shouldIncludeEventBackgrounds ||
     shouldIncludeOriginBackgrounds ||
     activeDetailSelection.type === 'background' ||
-    (pickedPerks.length > 0 && isBackgroundFitPanelExpanded)
+    isBackgroundFitPanelExpanded
   const {
     backgroundFitErrorMessage,
     backgroundFitProgress,
