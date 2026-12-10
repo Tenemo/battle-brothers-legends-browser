@@ -43,6 +43,10 @@ async function clearBuildWithConfirmation(page: Page): Promise<void> {
   await expect(getBuildPerksBar(page).getByText('Pick a perk to start')).toBeVisible()
 }
 
+function getSavedBuildStatus(page: Page) {
+  return page.getByRole('dialog', { name: 'Saved builds' }).getByRole('status')
+}
+
 async function closeSavedBuildsDialog(page: Page): Promise<void> {
   const savedBuildsDialog = page.getByRole('dialog', { name: 'Saved builds' })
 
@@ -172,7 +176,7 @@ test('saves a build locally, copies its link, and loads it after a reload', asyn
   await page.getByLabel('Build name').fill('Calm focus')
   await page.getByRole('button', { exact: true, name: 'Save current' }).click()
 
-  await expect(page.getByRole('status')).toHaveText('Saved build')
+  await expect(getSavedBuildStatus(page)).toHaveText('Saved build')
   await expect(page.getByTestId('saved-builds-list')).toContainText('Calm focus')
   await closeSavedBuildsDialog(page)
   await clearBuildWithConfirmation(page)
@@ -189,7 +193,7 @@ test('saves a build locally, copies its link, and loads it after a reload', asyn
 
   await expect(savedBuild).toContainText('2 perks.')
   await savedBuild.getByRole('button', { name: 'Copy saved build Calm focus link' }).click()
-  await expect(page.getByRole('status')).toHaveText('Copied link')
+  await expect(getSavedBuildStatus(page)).toHaveText('Copied link')
 
   const copiedSavedBuildLink = await page.evaluate(
     () => (window as Window & { copiedSavedBuildLink?: string }).copiedSavedBuildLink ?? null,
@@ -230,7 +234,7 @@ test('saves and restores perk and background filters with a saved build', async 
   await page.getByRole('button', { name: 'Saved builds' }).click()
   await page.getByLabel('Build name').fill('Filtered calm')
   await page.getByRole('button', { exact: true, name: 'Save current' }).click()
-  await expect(page.getByRole('status')).toHaveText('Saved build')
+  await expect(getSavedBuildStatus(page)).toHaveText('Saved build')
   await closeSavedBuildsDialog(page)
 
   await gotoBuildPlannerUrl(page, '/')
@@ -350,7 +354,7 @@ test('keeps local save and load controls usable on mobile', async ({ page }) => 
   await page.getByRole('button', { name: 'Saved builds' }).click()
   await page.getByLabel('Build name').fill('Mobile axe')
   await page.getByRole('button', { exact: true, name: 'Save current' }).click()
-  await expect(page.getByRole('status')).toHaveText('Saved build')
+  await expect(getSavedBuildStatus(page)).toHaveText('Saved build')
 
   await closeSavedBuildsDialog(page)
   await page.getByRole('button', { name: 'Clear build' }).click()
@@ -482,7 +486,7 @@ test('overwrites a saved build after confirmation', async ({ page }) => {
   const clockPauseTime = await page.evaluate(() => Date.now() + 60_000)
   await page.clock.pauseAt(clockPauseTime)
   await page.getByRole('button', { exact: true, name: 'Save current' }).click()
-  await expect(page.getByRole('status')).toHaveText('Saved build')
+  await expect(getSavedBuildStatus(page)).toHaveText('Saved build')
   const savedBuild = page
     .getByTestId('saved-builds-list')
     .getByTestId('saved-build-card')
@@ -501,9 +505,9 @@ test('overwrites a saved build after confirmation', async ({ page }) => {
   await confirmOverwriteSavedBuildButton.click()
   await expect(overwriteSavedBuildButton).toHaveText('Overwrite')
   await page.clock.runFor(500)
-  await expect(page.getByRole('status')).toHaveText('Saved build')
+  await expect(getSavedBuildStatus(page)).toHaveText('Saved build')
   await page.clock.runFor(savedBuildOperationStatusVisibleDurationMilliseconds - 500 + 1)
-  await expect(page.getByRole('status')).toHaveText('')
+  await expect(getSavedBuildStatus(page)).toHaveText('')
   await page.clock.resume()
 
   await closeSavedBuildsDialog(page)
@@ -519,7 +523,7 @@ test('overwrites a saved build after confirmation', async ({ page }) => {
   await confirmOverwriteSavedBuildButton.click()
   await expect(savedBuild).toContainText('Axe Mastery')
   await expect(savedBuild).not.toContainText('Clarity')
-  await expect(page.getByRole('status')).toHaveText('Saved build')
+  await expect(getSavedBuildStatus(page)).toHaveText('Saved build')
 
   await closeSavedBuildsDialog(page)
   await clearBuildWithConfirmation(page)
@@ -584,7 +588,7 @@ test('deletes saved builds from IndexedDB storage', async ({ page }) => {
   await expect(page.getByTestId('saved-builds-list')).toContainText('Temporary clarity')
 
   await page.getByRole('button', { name: 'Delete saved build Temporary clarity' }).click()
-  await expect(page.getByRole('status')).toHaveText('Deleted build')
+  await expect(getSavedBuildStatus(page)).toHaveText('Deleted build')
   await expect(page.getByTestId('saved-builds-list')).not.toContainText('Temporary clarity')
   await expect(page.getByTestId('saved-builds-list')).toContainText('No saved builds yet.')
 })
