@@ -130,6 +130,11 @@ jobs:
       - name: validate served and rendered HTML
         run: pnpm check:html
 
+      - name: verify startup against the production build
+        env:
+          PLAYWRIGHT_TEST_BUILD: 'true'
+        run: pnpm test:e2e 00-production-browser-readiness.spec.ts --project=chrome-desktop --workers=1 --output=test-results/web-quality/startup
+
       - name: check mobile and desktop performance budgets
         run: pnpm check:performance
 

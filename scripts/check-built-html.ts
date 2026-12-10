@@ -34,8 +34,24 @@ await auditPlanner('html', async (baseUrl, reports) => {
         const canonical = doc.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href
         const openGraphUrl = doc.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.content
         const image = doc.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content
-        if (!canonical || canonical !== openGraphUrl)
-          failures.push(name + ': canonical and Open Graph URLs must agree')
+        // Shared builds have a build-specific social URL and use the home page as their canonical.
+        if (!canonical || !openGraphUrl || canonical !== new URL('/', openGraphUrl).href)
+          failures.push(name + ': expected the home canonical on the social URL origin')
+        if (
+          openGraphUrl &&
+          openGraphUrl !== doc.querySelector<HTMLMetaElement>('meta[name="twitter:url"]')?.content
+        )
+          failures.push(name + ': social page URLs must agree')
+        if (name === 'home' && canonical !== openGraphUrl)
+          failures.push(name + ': unexpected shared-build social URL')
+        if (
+          name === 'dense-build' &&
+          openGraphUrl !== canonical &&
+          (!openGraphUrl ||
+            !new URL(openGraphUrl).searchParams.has('build') ||
+            !doc.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content.includes('noindex'))
+        )
+          failures.push(name + ': expected a noindex build-specific social URL')
         if (
           !image ||
           image !== doc.querySelector<HTMLMetaElement>('meta[name="twitter:image"]')?.content
