@@ -232,9 +232,6 @@ export function BackgroundFitPanel({
     shouldAllowBackgroundStudyScroll ||
     (shouldAllowBackgroundStudyScroll && shouldAllowSecondBackgroundStudyScroll) ||
     selectedBackgroundVeteranPerkLevelIntervalSet.size > 0
-  const hasActiveBackgroundFitSearch = backgroundFitInputValue.trim().length > 0
-  const shouldShowInitialBackgroundFitIdleState =
-    backgroundFitView === null && !hasPickedPerks && !hasActiveBackgroundFitSearch
   const shouldShowBackgroundFitRankingStatus =
     hasPickedPerks && (isLoadingBackgroundFitView || hasSupportedBackgroundFitTargets)
   const backgroundFitRankingSummaryText =
@@ -763,7 +760,11 @@ export function BackgroundFitPanel({
                 <div className={styles.backgroundFitEmptyState}>
                   <p className={styles.backgroundFitSummaryCopy}>{backgroundFitErrorMessage}</p>
                 </div>
-              ) : isLoadingBackgroundFitView || shouldShowInitialBackgroundFitIdleState ? null : (
+              ) : isExpanded && !hasPickedPerks && isLoadingBackgroundFitView ? (
+                <p className={styles.backgroundFitSummaryCopy} role="status">
+                  Loading backgrounds…
+                </p>
+              ) : isLoadingBackgroundFitView || backgroundFitView === null ? null : (
                 <div className={styles.backgroundFitEmptyState}>
                   <p className={styles.backgroundFitSummaryCopy}>
                     No backgrounds match {backgroundFitEmptyResultTarget}.
