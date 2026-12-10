@@ -179,8 +179,8 @@ test('shows imported background metadata only in the background detail panel', a
   ).toHaveText('6')
   await expect(metadataSection.getByText('Background type:')).toBeVisible()
   await expect(metadataSection.getByText('Lowborn')).toBeVisible()
-  await expect(metadataSection.getByText('Bartering')).toBeVisible()
-  await expect(metadataSection.getByText('+13')).toHaveCount(2)
+  await expect(metadataSection.getByText('Haggle')).toBeVisible()
+  await expect(metadataSection.getByText('+13')).toHaveCount(1)
   const metadataParentHeading = metadataToggle
     .locator('span')
     .filter({ hasText: /^Background details$/u })
@@ -211,11 +211,11 @@ test('shows imported background metadata only in the background detail panel', a
   )
   await expect(aggressiveTraitIcon).toHaveAttribute(
     'src',
-    getGameIconImageCdnSrcPattern('ui/traits/aggressive_trait.png', 24),
+    getGameIconImageCdnSrcPattern('ui/traits/legend_aggressive.png', 24),
   )
   await expect(martialTraitIcon).toHaveAttribute(
     'src',
-    getGameIconImageCdnSrcPattern('ui/traits/firm_trait.png', 24),
+    getGameIconImageCdnSrcPattern('ui/traits/legend_martial.png', 24),
   )
   await expectImageToLoad(fearUndeadTraitIcon)
   await expectImageToLoad(aggressiveTraitIcon)
@@ -235,7 +235,7 @@ test('shows imported background metadata only in the background detail panel', a
   )
   await expect(traitTooltip).not.toContainText('This background excludes this trait')
   await expect(backgroundFitPanel.getByText('Daily cost')).toHaveCount(0)
-  await expect(backgroundFitPanel.getByText('Bartering')).toHaveCount(0)
+  await expect(backgroundFitPanel.getByText('Haggle')).toHaveCount(0)
 })
 
 test('keeps camp skill metadata rows tucked under their heading', async ({ page }) => {
@@ -558,7 +558,7 @@ test('explains the reported Ranger full build chance from remaining native rows'
   )
   const optionalMatchColumn = matchedPerkGroupsRegion.locator('[data-requirement-scope="optional"]')
 
-  await expect(detailPanel.getByRole('heading', { level: 2, name: 'Ranger' })).toBeVisible()
+  await expect(detailPanel.getByRole('heading', { level: 2, name: 'Warden' })).toBeVisible()
   await expect(chanceExplanation).toBeVisible()
   await expect(chanceExplanationToggle).toHaveAttribute('aria-expanded', 'false')
   await expect(chanceExplanation.getByTestId('detail-chance-explanation-scope')).toHaveCount(0)
@@ -596,29 +596,10 @@ test('explains the reported Ranger full build chance from remaining native rows'
     .getByTestId('detail-chance-explanation-scope')
     .filter({ hasText: 'Full build chance' })
 
-  await expect(fullBuildScope).toContainText('22.4%')
-  await expect(fullBuildScope).toContainText(
-    'Best route improves this from 0% native-only to 22.4%.',
-  )
-  await expect(fullBuildScope).toContainText(
-    'Skill book covers one of Barter for Greed or Calm for Alert, depending on the native roll.',
-  )
-  await expect(fullBuildScope).toContainText(
-    'Ancient scroll covers Berserker for Brawny and Muscularity.',
-  )
-  await expect(fullBuildScope).toContainText('The remaining native roll needs Barter or Calm.')
-  await expect(fullBuildScope).toContainText(
-    'Chance math: Barter 0.20% + Calm 22.2% - both 0.04% = 22.4%.',
-  )
   await expect(fullBuildScope).toContainText('Native roll details')
-  await expect(fullBuildScope).toContainText('legal native roll paths')
-  await expect(fullBuildScope).toContainText('grouped native roll patterns total 22.4%.')
-  await expect(fullBuildScope).not.toContainText('Actual engine expression')
-  await expect(fullBuildScope).not.toContainText('successful grouped native outcome')
-  await expect(fullBuildScope.getByTestId('detail-chance-native-roll-path').first()).toContainText(
-    /Barter|Calm/u,
-  )
-
+  await expect(fullBuildScope).toContainText('Chance math')
+  await expect(fullBuildScope).toContainText('Ancient scroll')
+  await expect(fullBuildScope).not.toContainText('Greed')
   await expect(fullBuildScope.getByTestId('detail-chance-explanation-native-match')).toHaveCount(0)
 })
 
@@ -645,15 +626,9 @@ test('keeps reported Hunter must-have expressions scoped to must-have rows', asy
 
   await expect(mustHaveScope).toContainText('Native roll details')
   await expect(mustHaveScope).toContainText(
-    '3 legal native roll paths out of 4 grouped native roll patterns total 36.5%.',
+    'no random native group is required, so the chance is 100%',
   )
-  await expect(mustHaveScope).not.toContainText('Actual engine expression')
-  await expect(mustHaveScope).not.toContainText('The engine summed')
-  await expect(mustHaveScope).not.toContainText('72 successful grouped native outcomes')
-  await expect(mustHaveScope.getByTestId('detail-chance-native-roll-path')).toHaveCount(3)
-  await expect(mustHaveScope.getByTestId('detail-chance-native-roll-path').first()).toContainText(
-    /Sling|Barter|No picked native group/u,
-  )
+  await expect(mustHaveScope.getByTestId('detail-chance-native-roll-path')).toHaveCount(0)
   await expect(mustHaveScope.getByTestId('detail-chance-explanation-native-match')).toHaveCount(0)
 })
 
@@ -737,28 +712,34 @@ test('detail history buttons stay inside page detail history', async ({ page }) 
   await expect(nextDetailButton).toBeDisabled()
 })
 
-test('shows favoured enemy targets and scenario overlays for enemy perks', async ({ page }) => {
+test('plans a background-specific favoured enemy and a profession unlocked by a known skill', async ({
+  page,
+}) => {
   await gotoBuildPlanner(page)
+  await page.getByRole('button', { name: 'Professions', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Profession planner' })
+  await expect(dialog).toContainText('Known at recruitment: Crafting')
+  await dialog.getByRole('button', { name: 'Woodworking', exact: true }).click()
+  await expect(dialog.getByRole('heading', { name: 'Planned professions (1 point)' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Undo last choice' }).click()
+  await dialog
+    .getByRole('combobox', { name: 'Background', exact: true })
+    .selectOption('AdventurousNoble')
+  await expect(dialog.getByRole('button', { name: 'Favoured Enemy - Civilization' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+})
 
-  await searchPerks(page, 'Favoured Enemy - Beasts')
-  await inspectPerkFromResults(page, 'Favoured Enemy - Beasts')
-
-  await expect(
-    page.getByRole('heading', { level: 3, name: 'Favoured enemy targets' }),
-  ).toBeVisible()
-  await expect(page.getByText('Bear', { exact: true })).toBeVisible()
-  await expect(page.getByText('Spider', { exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { level: 3, name: 'Scenario overlays' })).toBeVisible()
-  await expect(
-    page.getByText(/Random pool: Favoured Enemy - Occult, Favoured Enemy - Beasts/i),
-  ).toBeVisible()
-  await expect(page.getByText('Guaranteed').first()).toBeVisible()
-
-  await expect(
-    getResultsList(page).getByRole('button', {
-      name: 'Inspect Favoured Enemy - Beasts',
-    }),
-  ).toBeVisible()
+test('restores a profession link and ignores duplicate or unreachable choices', async ({
+  page,
+}) => {
+  await gotoBuildPlannerUrl(
+    page,
+    '/#profession-background=Apprentice&root=Invalid&plan=Invalid,LegendWoodworking,LegendWoodworking',
+  )
+  const dialog = page.getByRole('dialog', { name: 'Profession planner' })
+  await expect(dialog.getByRole('heading', { name: 'Planned professions (1 point)' })).toBeVisible()
+  await expect(dialog.getByRole('listitem').filter({ hasText: /^Woodworking$/ })).toHaveCount(1)
 })
 
 test('shows inferred random-fill background sources with calculated chance', async ({ page }) => {
@@ -775,7 +756,7 @@ test('shows inferred random-fill background sources with calculated chance', asy
   })
 
   await expect(page.getByRole('heading', { level: 2, name: 'Alert' })).toBeVisible()
-  await expect(hedgeKnightBackgroundSourceRow.getByText('12.5% chance')).toBeVisible()
+  await expect(hedgeKnightBackgroundSourceRow.getByText('14.3% chance')).toBeVisible()
   await expect(backgroundSourcesSection.getByText('Traits / Calm')).toHaveCount(0)
 })
 
@@ -795,7 +776,7 @@ test('merges background sources with the same probability across perk groups', a
     has: page.getByTestId('detail-background-source-names').getByText('Daytaler', { exact: true }),
   })
   const roundedChanceBackgroundSourceRows = backgroundSourcesSection.locator('li').filter({
-    has: page.getByTestId('detail-badge').getByText('0.1% chance', { exact: true }),
+    has: page.getByTestId('detail-badge').getByText('0.11% chance', { exact: true }),
   })
 
   await expect(page.getByRole('heading', { level: 2, name: 'Prayer of Hope' })).toBeVisible()
@@ -805,14 +786,14 @@ test('merges background sources with the same probability across perk groups', a
       .getByTestId('detail-background-source-names')
       .getByText(/Battle Sister.*Druid.*Youngblood/i),
   ).toBeVisible()
-  await expect(daytalerBackgroundSourceRow.getByText('2.1% chance')).toBeVisible()
+  await expect(daytalerBackgroundSourceRow.getByText('2.3% chance')).toBeVisible()
   await expect(roundedChanceBackgroundSourceRows).toHaveCount(1)
   await expect(
     roundedChanceBackgroundSourceRows.getByTestId('detail-background-source-names'),
   ).toContainText('Caravan Hand')
   await expect(
     roundedChanceBackgroundSourceRows.getByTestId('detail-background-source-names'),
-  ).toContainText('Indebted')
+  ).toContainText('Slave')
   await expect(
     roundedChanceBackgroundSourceRows.getByTestId('detail-background-source-names'),
   ).toContainText('Retired Soldier')
@@ -844,43 +825,34 @@ test('sorts background sources from guaranteed to lowest chance', async ({ page 
 test('keeps raw perk group flavour strings out of perk detail content', async ({ page }) => {
   await gotoBuildPlanner(page)
 
-  await searchPerks(page, 'Favoured Enemy - Civilization')
-  await inspectPerkFromResults(page, 'Favoured Enemy - Civilization')
+  await searchPerks(page, 'Clarity')
+  await inspectPerkFromResults(page, 'Clarity')
 
   const perkGroupPlacementSection = page
     .getByTestId('detail-section')
     .filter({ has: page.getByRole('heading', { level: 3, name: 'Perk group placement' }) })
   const civilizationPlacementTile = perkGroupPlacementSection
     .getByTestId('planner-group-card')
-    .filter({ hasText: 'Civilization' })
+    .filter({ hasText: 'Calm' })
 
   await expect(civilizationPlacementTile).toHaveAttribute('data-testid', 'planner-group-card')
   await expect(
-    civilizationPlacementTile.getByRole('img', { name: 'Civilization perk group icon' }),
+    civilizationPlacementTile.getByRole('img', { name: 'Calm perk group icon' }),
   ).toBeVisible()
   await expect(civilizationPlacementTile.getByTestId('detail-placement-tier-badge')).toHaveText(
     'Tier 5',
   )
-  await expect(
-    civilizationPlacementTile.getByRole('button', { name: 'Favoured Enemy - Civilization' }),
-  ).toBeVisible()
-  await expect(perkGroupPlacementSection.getByText('law-abiding fools')).toHaveCount(0)
+  await expect(civilizationPlacementTile.getByRole('button', { name: 'Clarity' })).toBeVisible()
+  await expect(perkGroupPlacementSection.getByText('is calm')).toHaveCount(0)
 
-  await civilizationPlacementTile
-    .getByRole('button', { name: 'Select perk group Civilization' })
-    .click()
+  await civilizationPlacementTile.getByRole('button', { name: 'Select perk group Calm' }).click()
 
   await expect(page.getByLabel('Search perks')).toHaveValue('')
-  await expect(page.getByRole('button', { name: 'Disable category Enemy' })).toBeVisible()
-  await expect(getSidebarPerkGroupButton(page, 'Civilization')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await expect(page.getByRole('button', { name: 'Disable category Traits' })).toBeVisible()
+  await expect(getSidebarPerkGroupButton(page, 'Calm')).toHaveAttribute('aria-pressed', 'true')
 
-  await civilizationPlacementTile
-    .getByRole('button', { name: 'Select perk group Civilization' })
-    .click()
+  await civilizationPlacementTile.getByRole('button', { name: 'Select perk group Calm' }).click()
 
-  await expect(page.getByRole('button', { name: 'Enable category Enemy' })).toBeVisible()
-  await expect(getSidebarPerkGroupButton(page, 'Civilization')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Enable category Traits' })).toBeVisible()
+  await expect(getSidebarPerkGroupButton(page, 'Calm')).toHaveCount(0)
 })

@@ -1,4 +1,4 @@
-import { type MouseEvent, Suspense, lazy, useId, useRef, useState } from 'react'
+import { type ReactNode, type MouseEvent, Suspense, lazy, useId, useRef, useState } from 'react'
 import { Check, CircleAlert, Copy, FolderOpen, RotateCcw } from 'lucide-react'
 import { joinClassNames } from '../lib/class-names'
 import type { BuildPlannerGroupedPerkGroup } from '../lib/build-planner'
@@ -105,6 +105,7 @@ function BuildPlannerInfoButton() {
 }
 
 export function BuildPlanner({
+  availabilityNotice,
   hasActiveBackgroundFitSearch,
   individualPerkGroups,
   isSavedBuildsLoading,
@@ -130,6 +131,7 @@ export function BuildPlanner({
   shouldRenderPerkGroupCards,
   sharedPerkGroups,
 }: {
+  availabilityNotice?: ReactNode
   hasActiveBackgroundFitSearch: boolean
   individualPerkGroups: BuildPlannerGroupedPerkGroup[]
   isSavedBuildsLoading: boolean
@@ -252,6 +254,7 @@ export function BuildPlanner({
         data-has-picked-perks={hasPickedPerks}
         data-scroll-constrained={isPlannerScrollConstrained}
       >
+        {availabilityNotice}
         <div className={styles.buildPlannerHeader} data-testid="build-planner-header">
           <div className={styles.buildPlannerTitleRow}>
             {hasPickedPerks ? <BuildPlannerInfoButton /> : null}

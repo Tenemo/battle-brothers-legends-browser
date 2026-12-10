@@ -70,7 +70,8 @@ function createDisambiguatedPerkUrlLabel(perk: BuildShareSeoPerkRecord): string 
 }
 
 function createPerkUrlLabel(perk: BuildShareSeoPerkRecord): string {
-  return (perkNameCountByLookupValue.get(normalizeLookupValue(perk.perkName)) ?? 0) > 1
+  return perk.id === 'perk.legend_underdog' ||
+    (perkNameCountByLookupValue.get(normalizeLookupValue(perk.perkName)) ?? 0) > 1
     ? createDisambiguatedPerkUrlLabel(perk)
     : perk.perkName
 }
@@ -136,10 +137,18 @@ function getBuildStateFromSearch(search: string | URLSearchParams): BuildShareSe
   const optionalPerkIdSet = new Set<string>()
   const optionalPerkIds: string[] = []
 
+  const optionalLabels = new Set(
+    getGroupedParamValues(params, optionalPerksParamName).map(normalizeLookupValue),
+  )
+  const labelsByPerkId = new Map<string, Set<string>>()
   for (const buildValue of getGroupedParamValues(params, buildParamName)) {
     const perkId = perkIdByLookupValue.get(normalizeLookupValue(buildValue))
 
-    if (!perkId || pickedPerkIdSet.has(perkId)) {
+    if (!perkId) continue
+    const labels = labelsByPerkId.get(perkId) ?? new Set<string>()
+    labels.add(normalizeLookupValue(buildValue))
+    labelsByPerkId.set(perkId, labels)
+    if (pickedPerkIdSet.has(perkId)) {
       continue
     }
 
@@ -154,6 +163,13 @@ function getBuildStateFromSearch(search: string | URLSearchParams): BuildShareSe
       continue
     }
 
+    const mergedLabels = labelsByPerkId.get(perkId)
+    if (
+      mergedLabels &&
+      mergedLabels.size > 1 &&
+      [...mergedLabels].some((label) => !optionalLabels.has(label))
+    )
+      continue
     optionalPerkIdSet.add(perkId)
     optionalPerkIds.push(perkId)
   }

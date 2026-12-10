@@ -2041,7 +2041,7 @@ describe('background fit', () => {
       'Axe Mastery',
       'Battle Flow',
       'Balance',
-      'Mind over Body',
+      'Mind Over Body',
       'Lone Wolf',
       'Last Stand',
       'Berserk',
@@ -2149,13 +2149,13 @@ describe('background fit', () => {
     )
     const peddlerBackgroundFit = backgroundFitView.rankedBackgroundFits[peddlerRankIndex]
 
-    expect(peddlerRankIndex + 1).toBe(13)
+    expect(peddlerRankIndex + 1).toBe(8)
     expect(peddlerBackgroundFit.mustHaveBuildReachabilityProbability).toBeCloseTo(
-      0.5333333333333337,
+      0.6000000000000002,
       12,
     )
     expect(peddlerBackgroundFit.fullBuildReachabilityProbability).toBeCloseTo(
-      0.03555555555555556,
+      0.05656565656565658,
       12,
     )
     const peddlerMustHaveChanceBreakdown =
@@ -2172,21 +2172,21 @@ describe('background fit', () => {
     ])
     expect(peddlerMustHaveChanceBreakdownByKey.get('native')?.probability).toBe(0)
     expect(peddlerMustHaveChanceBreakdownByKey.get('book')?.probability).toBeCloseTo(
-      0.044444444444444446,
+      0.08888888888888893,
       12,
     )
     expect(peddlerMustHaveChanceBreakdownByKey.get('scroll')?.probability).toBeCloseTo(
-      0.10000000000000006,
+      0.1333333333333334,
       12,
     )
     expect(peddlerMustHaveChanceBreakdownByKey.get('book-and-scroll')?.probability).toBeCloseTo(
-      0.5333333333333337,
+      0.6000000000000002,
       12,
     )
     expect(peddlerBackgroundFit.mustHaveStudyResourceStrategy).toEqual(
       expect.objectContaining({
         nativeProbability: 0,
-        probability: 0.5333333333333337,
+        probability: 0.6000000000000002,
         selectedCombinationKey: 'book-and-scroll',
       }),
     )
@@ -2211,15 +2211,13 @@ describe('background fit', () => {
     const reportedBuildPerkNames = [
       'Devastating Strikes',
       'Pathfinder',
-      'Lookout',
       'Bullseye',
       'Keen Eyesight',
       'Dodge',
       'Relentless',
-      'Greed',
       'Heightened Reflexes',
       'Berserk',
-      'Poison Mastery',
+      'Poisoner',
       'Nightvision',
       'Ballistics',
       'Anticipation',
@@ -2229,7 +2227,7 @@ describe('background fit', () => {
       'Muscularity',
     ]
     const reportedOptionalPerkNames = [
-      'Poison Mastery',
+      'Poisoner',
       'Nightvision',
       'Ballistics',
       'Anticipation',
@@ -2276,17 +2274,14 @@ describe('background fit', () => {
       throw new Error('Missing Hunter background fit fixture')
     }
 
-    expect(hunterBackgroundFit.mustHaveBuildReachabilityProbability).toBeCloseTo(
-      0.3649090909090912,
-      12,
-    )
-    expect(bookAndScrollBreakdown.calculation.totalNativeOutcomeCount).toBe(4)
-    expect(bookAndScrollBreakdown.calculation.successfulNativeOutcomeCount).toBe(3)
+    expect(hunterBackgroundFit.mustHaveBuildReachabilityProbability).toBeCloseTo(1, 12)
+    expect(bookAndScrollBreakdown.calculation.totalNativeOutcomeCount).toBe(1)
+    expect(bookAndScrollBreakdown.calculation.successfulNativeOutcomeCount).toBe(1)
     expect(
       bookAndScrollBreakdown.calculation.successfulNativeOutcomeProbabilityTerms.map(
         (term) => term.outcomeCount,
       ),
-    ).toEqual([1, 1, 1])
+    ).toEqual([1])
     expect(getChanceCalculationProbabilitySum(bookAndScrollBreakdown.calculation)).toBeCloseTo(
       hunterBackgroundFit.mustHaveBuildReachabilityProbability ?? 0,
       12,

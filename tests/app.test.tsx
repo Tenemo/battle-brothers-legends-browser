@@ -14,7 +14,7 @@ const { backgroundFitSourceFileNamesForAppTests, perkNamesForAppTests } = vi.hoi
     'paladin_background.nut',
   ]),
   perkNamesForAppTests: new Set([
-    'Ammunition Binding',
+    'Coordinated Volleys',
     'Berserk',
     'Hold Out',
     'Killing Frenzy',
@@ -205,7 +205,7 @@ describe('app', () => {
     ).toHaveTextContent('Berserker')
 
     await user.clear(perkSearchInput)
-    await user.type(perkSearchInput, 'Ammunition Binding')
+    await user.type(perkSearchInput, 'Coordinated Volleys')
 
     expect(screen.getByText('No perks found')).toBeInTheDocument()
 
@@ -237,7 +237,7 @@ describe('app', () => {
     await waitFor(() => {
       expect(
         within(screen.getByTestId('results-list')).getByRole('button', {
-          name: 'Inspect Ammunition Binding',
+          name: 'Inspect Coordinated Volleys',
         }),
       ).toBeInTheDocument()
     })

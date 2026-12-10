@@ -172,6 +172,15 @@ describe('ensure legends reference', () => {
 
     expect(cachedReferenceMetadata.tagName).toBe('19.3.15')
     expect(cachedReferenceMetadata.cacheFallbackReason).toContain('GitHub is unavailable')
+    await expect(
+      ensureLatestLegendsReference({
+        cacheDirectoryPath,
+        requestedTagName: '20.0.4',
+        fetchImpl: async () => {
+          throw new Error('GitHub is unavailable')
+        },
+      }),
+    ).rejects.toThrow('GitHub is unavailable')
   })
 
   test('normalizes cached metadata to the current repo cache path even if the stored path is stale', async () => {
@@ -186,6 +195,7 @@ describe('ensure legends reference', () => {
     )
 
     await mkdir(expectedReferenceRootDirectoryPath, { recursive: true })
+    await mkdir(path.join(currentDirectoryPath, 'scripts'), { recursive: true })
     await mkdir(staleReferenceRootDirectoryPath, { recursive: true })
     await writeFile(
       path.join(currentDirectoryPath, 'reference-metadata.json'),

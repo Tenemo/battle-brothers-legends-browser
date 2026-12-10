@@ -69,6 +69,7 @@ const defaultCategoryOrder = [...dynamicBackgroundCategoryOrder]
 const fallbackVeteranPerkLevelInterval = 4
 const ignoredVeteranPerkLevelIntervalScenarioIds = new Set([
   'scenario.legend_random_solo',
+  'scenario.legends_random_solo',
   'scenario.legends_free_company',
 ])
 
@@ -83,6 +84,7 @@ type PerkStringData = {
 }
 
 type PerkDefinition = {
+  displayName?: string
   constName: string
   descriptionConstName: string | null
   disabledIconPath: string | null
@@ -267,7 +269,7 @@ type CreateDatasetOptions = {
 type PerkBackgroundSourceContext = {
   backgroundFitBackgrounds: LegendsBackgroundFitBackgroundDefinition[]
   perkRecord: LegendsPerkRecord
-  probabilitiesByBackgroundId: Map<string, Map<string, number>>
+  probabilitiesBySourceFile: Map<string, Map<string, number>>
 }
 
 type DynamicPerkPlacement = LegendsPerkPlacement & {
@@ -656,7 +658,9 @@ function resolvePerkName(perkDefinition: PerkDefinition, perkStringData: PerkStr
   return (
     (perkDefinition.nameConstName
       ? perkStringData.namesByConstName.get(perkDefinition.nameConstName)
-      : null) ?? resolveFallbackPerkName(perkDefinition.identifier, perkDefinition.constName)
+      : null) ??
+    perkDefinition.displayName ??
+    resolveFallbackPerkName(perkDefinition.identifier, perkDefinition.constName)
   )
 }
 
@@ -1314,34 +1318,16 @@ function parseBackgroundTypeMetadataFile(fileSource: string): BackgroundTypeMeta
   const backgroundTypeNamesByKey = new Map<string, string>()
   const backgroundTypeValuesByKey = new Map<string, number>()
 
-  for (const statement of collectTopLevelStatements(fileSource)) {
-    if (statement.type !== 'assignment') {
-      continue
-    }
-
-    if (statement.target === '::Const.BackgroundTypeName') {
-      for (const [typeKey, typeNameValue] of tableEntriesToMap(statement.value).entries()) {
-        const typeName = stringValue(typeNameValue)
-
-        if (typeName !== null) {
-          backgroundTypeNamesByKey.set(typeKey, typeName)
-        }
-      }
-
-      continue
-    }
-
-    if (statement.target === '::Const.BackgroundType') {
-      for (const [typeKey, typeValue] of tableEntriesToMap(statement.value).entries()) {
-        const typeNumberValue = numberValue(typeValue)
-
-        if (typeNumberValue !== null) {
-          backgroundTypeValuesByKey.set(typeKey, typeNumberValue)
-        }
-      }
-    }
+  for (const [key, value] of tableEntriesToMap(
+    extractAssignedValue(fileSource, '::Const.BackgroundTypeName'),
+  )) {
+    if (typeof value === 'string') backgroundTypeNamesByKey.set(key, value)
   }
-
+  for (const [key, value] of tableEntriesToMap(
+    extractAssignedValue(fileSource, '::Const.BackgroundType'),
+  )) {
+    if (typeof value === 'number') backgroundTypeValuesByKey.set(key, value)
+  }
   return {
     backgroundTypeNamesByKey,
     backgroundTypeValuesByKey,
@@ -1857,6 +1843,7 @@ function parseBackgroundBaseAttributeRanges(
 ): {
   defaultRanges: BackgroundAttributeRangeRecord
   femaleModifierRanges: BackgroundAttributeRangeRecord
+  taggedBases: Record<string, BackgroundAttributeRangeRecord>
 } {
   const baseAttributeAssignment = collectTopLevelStatements(fileSource).find(
     (statement): statement is SquirrelAssignmentStatement =>
@@ -1870,6 +1857,11 @@ function parseBackgroundBaseAttributeRanges(
     parseBackgroundAttributeRangesFromTableValue(baseAttributeEntries.get('Female')) ??
     createZeroBackgroundAttributeRanges()
 
+  const taggedBases: Record<string, BackgroundAttributeRangeRecord> = {}
+  for (const tag of ['Skeleton', 'Zombie']) {
+    const ranges = parseBackgroundAttributeRangesFromTableValue(baseAttributeEntries.get(tag))
+    if (ranges) taggedBases[tag] = ranges
+  }
   if (defaultRanges === null) {
     addImporterParseWarning(
       diagnosticContext,
@@ -1879,12 +1871,14 @@ function parseBackgroundBaseAttributeRanges(
     )
 
     return {
+      taggedBases,
       defaultRanges: createZeroBackgroundAttributeRanges(),
       femaleModifierRanges,
     }
   }
 
   return {
+    taggedBases,
     defaultRanges,
     femaleModifierRanges,
   }
@@ -2389,11 +2383,64 @@ function mergePerkStringData(perkStringDataEntries: PerkStringData[]): PerkStrin
   }
 }
 
+function registryNames(constName: string) {
+  const tokenize = (value: string) => value.match(/[A-Z][a-z]+|[A-Z]+|[0-9]+/g) ?? []
+  const minorWords = new Set([
+    'of',
+    'the',
+    'and',
+    'in',
+    'on',
+    'at',
+    'to',
+    'for',
+    'a',
+    'an',
+    'with',
+    'or',
+    'by',
+  ])
+  return {
+    key: tokenize(constName).join('_').toLowerCase(),
+    name: tokenize(constName.replace(/^Legend/, ''))
+      .map((word, i) => (i && minorWords.has(word.toLowerCase()) ? word.toLowerCase() : word))
+      .join(' '),
+  }
+}
+
 function parsePerkDefinitionsFile(
   fileSource: string,
   sourceFilePath: string,
 ): Map<string, PerkDefinition> {
   const perkDefinitions = new Map<string, PerkDefinition>()
+
+  const registry = extractAssignedValue(fileSource, '::Legends.Perk')
+  if (registry) {
+    for (const [constName, value] of tableEntriesToMap(registry)) {
+      const fields = tableEntriesToMap(value)
+      const { key, name } = registryNames(constName)
+      const nameReference = referenceValue(fields.get('Name'))
+      perkDefinitions.set(constName, {
+        constName,
+        identifier: stringValue(fields.get('ID')) ?? 'perk.' + key,
+        scriptPath: stringValue(fields.get('Script')) ?? 'scripts/skills/perks/perk_' + key,
+        iconPath: stringValue(fields.get('Icon')) ?? 'ui/perks/' + key + '.png',
+        disabledIconPath: stringValue(fields.get('IconDisabled')) ?? 'ui/perks/' + key + '_bw.png',
+        displayName:
+          stringValue(fields.get('Name')) ??
+          (nameReference
+            ? fallbackPerkNamesByIdentifier[stringValue(fields.get('ID')) ?? '']
+            : undefined) ??
+          name,
+        nameConstName: nameReference ? getLastPathSegment(nameReference) : null,
+        descriptionConstName: getLastPathSegment(
+          referenceValue(fields.get('Tooltip')) ?? constName,
+        ),
+        sourceFilePath,
+      })
+    }
+    return perkDefinitions
+  }
 
   for (const statement of collectTopLevelStatements(fileSource)) {
     if (statement.type !== 'expression') {
@@ -2865,6 +2912,7 @@ function parseBackgroundHookFile(
   diagnostics: ImporterDiagnosticContext['diagnostics'],
   resourceModifierValuesByKey: Map<string, number[]>,
   traitMetadata: TraitMetadata,
+  resolveParent: (scriptId: string) => ImportedBackgroundDefinition | null,
 ): ImportedBackgroundDefinition | null {
   const wrapperFunction = extractHookWrapperFunction(fileSource)
 
@@ -2884,18 +2932,24 @@ function parseBackgroundHookFile(
     return null
   }
 
+  const parentId = /\bthis\.(\w+_background)\.create\(\s*\)/.exec(
+    stripSquirrelComments(createFunctionLiteral.body),
+  )?.[1]
+  const parent = parentId && parentId !== 'character_background' ? resolveParent(parentId) : null
   const backgroundDefinition = applyBackgroundCreateBody({
     attributeRangeVariants,
     backgroundTypeMetadata,
     backgroundScriptId: getBackgroundScriptIdFromSourceFilePath(sourceFilePath),
-    baseBackgroundDefinition: createDefaultBackgroundDefinition(
-      getBackgroundScriptIdFromSourceFilePath(sourceFilePath),
-      baseDynamicTreeValue,
-      baseMinimums,
-      backgroundMetadataDefaults,
-      defaultVeteranPerkLevelInterval,
-      sourceFilePath,
-    ),
+    baseBackgroundDefinition:
+      parent ??
+      createDefaultBackgroundDefinition(
+        getBackgroundScriptIdFromSourceFilePath(sourceFilePath),
+        baseDynamicTreeValue,
+        baseMinimums,
+        backgroundMetadataDefaults,
+        defaultVeteranPerkLevelInterval,
+        sourceFilePath,
+      ),
     canUseFemaleBackgroundTypeFromGenderSetting:
       parseCanUseFemaleBackgroundTypeFromGenderSetting(setGenderFunctionLiteral),
     createBody: createFunctionLiteral.body,
@@ -3245,6 +3299,7 @@ function buildBackgroundFitBackgrounds(
   perkGroupDefinitions: Map<string, PerkGroupDefinition>,
   baseAttributeRanges: BackgroundAttributeRangeRecord,
   femaleBaseAttributeModifierRanges: BackgroundAttributeRangeRecord,
+  taggedBases: Record<string, BackgroundAttributeRangeRecord>,
   backgroundAccessContextsByBackgroundScriptId: Map<string, LegendsBackgroundAccessContext[]>,
   regularRecruitmentBackgroundScriptIds: Set<string>,
   scenarioVeteranPerkLevelIntervalContextsByBackgroundScriptId: Map<
@@ -3306,7 +3361,26 @@ function buildBackgroundFitBackgrounds(
           background,
           baseAttributeRanges,
           femaleBaseAttributeModifierRanges,
-        }),
+        }).map((range) => ({
+          ...range,
+          ...(Object.keys(taggedBases).length
+            ? {
+                actorRanges: Object.fromEntries(
+                  Object.entries(taggedBases).map(([tag, ranges]) => [
+                    tag,
+                    [
+                      range.minimum +
+                        ranges[range.attributeKey].minimum -
+                        baseAttributeRanges[range.attributeKey].minimum,
+                      range.maximum +
+                        ranges[range.attributeKey].maximum -
+                        baseAttributeRanges[range.attributeKey].maximum,
+                    ],
+                  ]),
+                ),
+              }
+            : {}),
+        })),
         veteranPerkLevelInterval: background.veteranPerkLevelInterval,
         veteranPerkLevelIntervalContexts,
         veteranPerkLevelIntervals: getBackgroundVeteranPerkLevelIntervalsFromContexts(
@@ -4463,12 +4537,12 @@ function getUniqueDynamicPerkPlacements(perkRecord: LegendsPerkRecord): DynamicP
 function getPerkBackgroundSources({
   backgroundFitBackgrounds,
   perkRecord,
-  probabilitiesByBackgroundId,
+  probabilitiesBySourceFile,
 }: PerkBackgroundSourceContext): LegendsPerkBackgroundSource[] {
   const dynamicPerkPlacements = getUniqueDynamicPerkPlacements(perkRecord)
   const backgroundSources = backgroundFitBackgrounds.flatMap((backgroundDefinition) => {
     const probabilitiesByPerkGroupKey =
-      probabilitiesByBackgroundId.get(backgroundDefinition.backgroundId) ??
+      probabilitiesBySourceFile.get(backgroundDefinition.sourceFilePath) ??
       new Map<string, number>()
 
     return dynamicPerkPlacements.flatMap((placement) => {
@@ -4517,6 +4591,223 @@ function compareScenarioSources(
     leftSource.grantType.localeCompare(rightSource.grantType) ||
     leftSource.sourceMethodName.localeCompare(rightSource.sourceMethodName)
   )
+}
+
+async function importProfessionCatalog(root: string) {
+  const read = (file: string) => readFile(path.join(root, file), 'utf8')
+  const defs = tableEntriesToMap(
+    extractAssignedValue(await read('!!config/professions_defs.nut'), '::Legends.Profession'),
+  )
+  const branch = tableEntriesToMap(
+    extractAssignedValue(
+      await read('!!config/professions_tree_branches.nut'),
+      '::Legends.Professions.Branches',
+    ),
+  )
+  const ids = (v: SquirrelValue | null | undefined) =>
+    referenceArrayValue(v ?? null).map(getLastPathSegment)
+  const links = (v: SquirrelValue | null | undefined) =>
+    arrayValues(v ?? null).flatMap((row) => {
+      const [parent, children] = arrayValues(row)
+      const from = referenceValue(parent)
+      if (!from) throw new Error('Invalid profession branch')
+      return ids(children).map((to) => ({ from: getLastPathSegment(from), to }))
+    })
+  const strings = await read('!!config/profession_strings.nut')
+  const professions = [...defs].map(([key, v]) => {
+    const f = tableEntriesToMap(v),
+      defaults = registryNames(key)
+    const description = stringValue(
+      extractAssignedValue(strings, '::Const.Strings.ProfessionDescription.' + key),
+    )
+    if (!description) throw new Error('Missing description for profession ' + key)
+    return {
+      key,
+      name: stringValue(f.get('Name')) ?? defaults.name,
+      iconPath: stringValue(f.get('Icon')) ?? 'ui/professions/' + defaults.key + '.png',
+      description: splitDescriptionParagraphs(description ?? '').join(' '),
+    }
+  })
+  const rules = readNamedTables(
+    await read('config/zz_background_profession_trees.nut'),
+    '::Legends.BackgroundProfessionTrees',
+  )
+  const backgroundDefs = tableEntriesToMap(
+    extractAssignedValue(
+      (await read('!!config/backgrounds_defs.nut')).replace(
+        /^\s*HiringCost\s*=\s*@\(\)[^\n]+/gm,
+        '',
+      ),
+      '::Legends.Background',
+    ),
+  )
+  const backgrounds = [...rules].map(([key, raw]) => {
+    const data = tableEntriesToMap(
+      tableEntriesToMap(parseSquirrelValue(raw).value).get('Profession'),
+    )
+    return {
+      key,
+      name:
+        stringValue(tableEntriesToMap(backgroundDefs.get(key)).get('Name')) ??
+        registryNames(key).name,
+      known: ids(data.get('Known')),
+      roots: ids(data.get('Roots')),
+      special: ids(data.get('Special')),
+      hidden: ids(data.get('Hidden')),
+      unlocks: links(data.get('Unlocks')),
+      favouredEnemyChance: numberValue(data.get('FavouredEnemyChance')) ?? 0,
+    }
+  })
+  const trees = arrayValues(
+    extractAssignedValue(
+      await read('!!config/professions_tree.nut'),
+      '::Legends.Professions.Trees.DefaultProfessionTree',
+    ),
+  )
+  const exp = tableEntriesToMap(
+    extractAssignedValue(await read('config/z_professions_exp.nut'), '::Legends.Professions.Exp'),
+  )
+  const catalog = {
+    professions,
+    backgrounds,
+    roots: trees.flatMap(ids),
+    extraRoots: ids(branch.get('ExtraRoots')),
+    randomRoots: numberValue(branch.get('RandomRoots')),
+    favouredEnemies: ids(branch.get('FavouredEnemies')),
+    unlocks: links(branch.get('Unlocks')),
+    levels: numberArrayValue(exp.get('Levels')),
+    passiveMultiplier: numberValue(exp.get('PassiveMult'))!,
+    scholarMultiplier: numberValue(exp.get('ScholarMult'))!,
+    scholarPointLevel: numberValue(exp.get('ScholarPointLevel'))!,
+  }
+  if (
+    !professions.length ||
+    !backgrounds.length ||
+    !catalog.roots.length ||
+    !catalog.levels.length ||
+    !catalog.scholarPointLevel
+  )
+    throw new Error('Incomplete profession configuration')
+  const referenced = [
+    ...catalog.roots,
+    ...catalog.extraRoots,
+    ...catalog.favouredEnemies,
+    ...backgrounds.flatMap((b) => [...b.known, ...b.special, ...b.roots, ...b.hidden]),
+    ...[...catalog.unlocks, ...backgrounds.flatMap((b) => b.unlocks)].flatMap((edge) => [
+      edge.from,
+      edge.to,
+    ]),
+  ]
+  for (const key of referenced) if (!defs.has(key)) throw new Error('Unknown profession ' + key)
+  return catalog
+}
+
+// Resolve the named configuration tables used by the 20.x background hooks.
+function readNamedTables(source: string, namespace: string) {
+  const values = new Map<string, string>()
+  const pattern = new RegExp(
+    escapeForRegularExpression(namespace) + '\\.([A-Za-z0-9_]+)\\s*<-\\s*',
+    'g',
+  )
+  const clean = stripSquirrelComments(source)
+  for (const match of clean.matchAll(pattern)) {
+    const start = match.index + match[0].length
+    const { value, endIndex } = parseSquirrelValue(clean, start)
+    const reference = referenceValue(value)
+    const literal = reference
+      ? values.get(getLastPathSegment(reference))
+      : clean.slice(start, endIndex)
+    if (!literal) throw new Error('Unresolved ' + namespace + '.' + match[1])
+    values.set(match[1], literal)
+  }
+  return values
+}
+
+async function loadBackgroundRegistry(root: string) {
+  const source = await readFileIfExists(path.join(root, '!!config', 'backgrounds_defs.nut'))
+  if (!source) return null
+  // Hiring costs may be executable expressions. Only daily wages are displayed.
+  const metadataSource = source.replace(/^\s*HiringCost\s*=\s*@\(\)[^\n]+/gm, '')
+  const fieldsByName = tableEntriesToMap(
+    extractAssignedValue(metadataSource, '::Legends.Background'),
+  )
+  if (!fieldsByName.size) throw new Error('Empty background registry')
+  const trees = readNamedTables(
+    await readFile(path.join(root, 'config', 'zz_background_perk_trees.nut'), 'utf8'),
+    '::Legends.BackgroundPerkTrees',
+  )
+  const stats = readNamedTables(
+    await readFile(path.join(root, '!!config', 'background_stats.nut'), 'utf8'),
+    '::Legends.BackgroundsStats',
+  )
+  const campModifiers = readNamedTables(
+    await readFile(path.join(root, '!!config', 'background_modifiers.nut'), 'utf8'),
+    '::Legends.BackgroundModifiers',
+  )
+  const scriptIds = new Map<string, string>()
+  const assignments = new Map<string, string>()
+  for (const [name, value] of fieldsByName) {
+    const fields = tableEntriesToMap(value)
+    const defaults = registryNames(name)
+    scriptIds.set(
+      name,
+      path.posix.basename(stringValue(fields.get('Script')) ?? defaults.key + '_background'),
+    )
+    assignments.set(
+      name,
+      [
+        'this.m.ID = ' +
+          JSON.stringify(stringValue(fields.get('ID')) ?? 'background.' + defaults.key),
+        'this.m.Name = ' + JSON.stringify(stringValue(fields.get('Name')) ?? defaults.name),
+        'this.m.Icon = ' +
+          JSON.stringify(
+            stringValue(fields.get('Icon')) ?? 'ui/backgrounds/' + defaults.key + '.png',
+          ),
+        'this.m.DailyCost = ' + (numberValue(fields.get('DailyCost')) ?? 0),
+        'this.m.PerkTreeDynamic = ' + (trees.get(name) ?? '{}'),
+      ].join('; ') + ';',
+    )
+  }
+  return {
+    modifiersFor(scriptId: string) {
+      const match = [...scriptIds].find(([, id]) => id === scriptId)
+      const literal = match && campModifiers.get(match[0])
+      if (!literal) return undefined
+      const result: LegendsBackgroundCampResourceModifier[] = []
+      for (const [key, value] of tableEntriesToMap(parseSquirrelValue(literal).value)) {
+        if (typeof value === 'number')
+          result.push(...buildBackgroundCampResourceModifiers({ [key]: value }))
+        else if (key === 'Terrain')
+          for (const [terrain, modifier] of tableEntriesToMap(value)) {
+            if (typeof modifier === 'number' && modifier !== 0)
+              result.push({
+                group: 'terrain',
+                label: prettifyIdentifier(terrain),
+                modifierKey: 'Terrain.' + terrain,
+                value: modifier,
+                valueKind: 'percent',
+              })
+          }
+      }
+      return result
+    },
+    expandHook(text: string) {
+      return text
+        .replace(
+          /::Legends\.Backgrounds\.onCreate\(this,\s*::Legends\.Background\.(\w+)\);/g,
+          (call, name: string) => assignments.get(name) ?? call,
+        )
+        .replace(
+          /::Legends\.Backgrounds\.getStats\(::Legends\.Background\.(\w+)\)/g,
+          (call, name: string) => stats.get(name) ?? call,
+        )
+    },
+    expandReferences(text: string) {
+      return text.replace(/::Legends\.Background\.(\w+)/g, (reference, name: string) =>
+        scriptIds.has(name) ? JSON.stringify(scriptIds.get(name)) : reference,
+      )
+    },
+  }
 }
 
 export async function createDataset(
@@ -4869,6 +5160,21 @@ export async function createDataset(
       leftEntry.sourceFilePath.localeCompare(rightEntry.sourceFilePath),
     )
 
+  const registry = await loadBackgroundRegistry(referenceRootDirectoryPath)
+  if (registry) {
+    for (const entry of [...hookBackgroundFileEntries, ...scriptBackgroundFileEntries])
+      entry.fileSource = registry.expandHook(entry.fileSource)
+    for (const entry of [
+      ...regularRecruitmentScanFileEntries,
+      ...playableBackgroundScanFileEntries,
+      ...eventFileEntries,
+      ...scenarioVeteranPerkFileEntries,
+      ...settlementSituationFileEntries,
+      ...contractFileEntries,
+      ...encounterFileEntries,
+    ])
+      entry.fileSource = registry.expandReferences(entry.fileSource)
+  }
   const categoryOrder = parseCategoryOrderFile(categoryOrderFileSource)
   const perkStringData = mergePerkStringData(
     perkStringFileEntries.map((perkStringFileEntry) =>
@@ -4890,6 +5196,30 @@ export async function createDataset(
   const resourceModifierValuesByKey = resourceModifierValuesFileSource
     ? parseResourceModifierValuesFile(resourceModifierValuesFileSource)
     : new Map()
+  const traitDefsSource = await readFileIfExists(
+    path.join(referenceRootDirectoryPath, '!!config', 'trait_defs.nut'),
+  )
+  if (traitDefsSource) {
+    const defs = tableEntriesToMap(extractAssignedValue(traitDefsSource, '::Legends.Trait'))
+    for (const entry of traitFileEntries) {
+      entry.fileSource = entry.fileSource.replace(
+        /::Legends\.Traits\.onCreate\(this,\s*::Legends\.Trait\.(\w+)\);/g,
+        (_match, key: string) => {
+          const fields = tableEntriesToMap(defs.get(key))
+          const names = registryNames(key)
+          return (
+            'this.m.ID = ::Legends.Traits.getID(::Legends.Trait.' +
+            key +
+            '); this.m.Name = ' +
+            JSON.stringify(stringValue(fields.get('Name')) ?? names.name) +
+            '; this.m.Icon = ' +
+            JSON.stringify(stringValue(fields.get('Icon')) ?? 'ui/traits/' + names.key + '.png') +
+            ';'
+          )
+        },
+      )
+    }
+  }
   const traitMetadata = parseTraitMetadataFileEntries(traitFileEntries, vanillaTraitMetadataRecords)
 
   const perkGroupDefinitions = new Map<string, PerkGroupDefinition>()
@@ -4996,21 +5326,36 @@ export async function createDataset(
           diagnostics,
           sourceFilePath: toPosixRelativePath(playerHookFilePath),
         })
-  const hookBackgrounds = hookBackgroundFileEntries
-    .map((backgroundFileEntry) =>
-      parseBackgroundHookFile(
-        backgroundFileEntry.fileSource,
-        backgroundFileEntry.sourceFilePath,
-        baseDynamicTreeValue,
-        baseMinimums,
-        backgroundMetadataDefaults,
-        backgroundTypeMetadata,
-        defaultVeteranPerkLevelInterval,
-        diagnostics,
-        resourceModifierValuesByKey,
-        traitMetadata,
-      ),
+  const hookEntries = new Map(
+    hookBackgroundFileEntries.map((entry) => [
+      getBackgroundScriptIdFromSourceFilePath(entry.sourceFilePath),
+      entry,
+    ]),
+  )
+  const visitedHooks = new Map<string, ImportedBackgroundDefinition | null>()
+  function resolveHook(scriptId: string): ImportedBackgroundDefinition | null {
+    if (visitedHooks.has(scriptId)) return visitedHooks.get(scriptId) ?? null
+    const backgroundFileEntry = hookEntries.get(scriptId)
+    if (!backgroundFileEntry) return null
+    visitedHooks.set(scriptId, null)
+    const result = parseBackgroundHookFile(
+      backgroundFileEntry.fileSource,
+      backgroundFileEntry.sourceFilePath,
+      baseDynamicTreeValue,
+      baseMinimums,
+      backgroundMetadataDefaults,
+      backgroundTypeMetadata,
+      defaultVeteranPerkLevelInterval,
+      diagnostics,
+      resourceModifierValuesByKey,
+      traitMetadata,
+      resolveHook,
     )
+    visitedHooks.set(scriptId, result)
+    return result
+  }
+  const hookBackgrounds = [...hookEntries.keys()]
+    .map(resolveHook)
     .filter((background): background is ImportedBackgroundDefinition => background !== null)
   const rawScriptBackgroundDefinitionsByScriptId = new Map(
     scriptBackgroundFileEntries
@@ -5052,7 +5397,8 @@ export async function createDataset(
   const characterBackgroundReferenceFile: CharacterBackgroundReferenceFile =
     characterBackgroundReferencesFileSource
       ? parseCharacterBackgroundReferenceFile(
-          characterBackgroundReferencesFileSource,
+          registry?.expandReferences(characterBackgroundReferencesFileSource) ??
+            characterBackgroundReferencesFileSource,
           knownBackgroundScriptIds,
         )
       : {
@@ -5107,6 +5453,10 @@ export async function createDataset(
         : []
     })
   const backgrounds = [...hookBackgrounds, ...scriptBackgrounds]
+  for (const background of backgrounds) {
+    const modifiers = registry?.modifiersFor(background.backgroundScriptId)
+    if (modifiers) background.campResourceModifiers = modifiers
+  }
   const originBackgroundAccessContextsByBackgroundScriptId =
     collectScenarioBackgroundAccessContextsByBackgroundScriptId(
       scenarioVeteranPerkFileEntries,
@@ -5180,6 +5530,7 @@ export async function createDataset(
     perkGroupDefinitions,
     baseAttributeRangeDefinitions.defaultRanges,
     baseAttributeRangeDefinitions.femaleModifierRanges,
+    baseAttributeRangeDefinitions.taggedBases,
     backgroundAccessContextsByBackgroundScriptId,
     regularRecruitmentBackgroundScriptIds,
     scenarioVeteranPerkLevelIntervalContextsByBackgroundScriptId,
@@ -5349,9 +5700,9 @@ export async function createDataset(
     perks: perkRecords.map(createBackgroundFitPerkRecord),
     rules: backgroundFitRules,
   })
-  const probabilitiesByBackgroundId = new Map(
+  const probabilitiesBySourceFile = new Map(
     backgroundFitBackgrounds.map((backgroundDefinition) => [
-      backgroundDefinition.backgroundId,
+      backgroundDefinition.sourceFilePath,
       calculateBackgroundPerkGroupProbabilities(
         backgroundDefinition,
         backgroundPerkGroupProbabilityContext,
@@ -5363,7 +5714,7 @@ export async function createDataset(
     perkRecord.backgroundSources = getPerkBackgroundSources({
       backgroundFitBackgrounds,
       perkRecord,
-      probabilitiesByBackgroundId,
+      probabilitiesBySourceFile,
     })
     perkRecord.searchText = buildSearchText(perkRecord)
   }
@@ -5375,6 +5726,24 @@ export async function createDataset(
   )
 
   const sourceFiles: LegendsPerksDataset['sourceFiles'] = [
+    ...(registry
+      ? [
+          '!!config/backgrounds_defs.nut',
+          '!!config/background_stats.nut',
+          '!!config/background_modifiers.nut',
+          'config/zz_background_perk_trees.nut',
+          '!!config/trait_defs.nut',
+          '!!config/professions_defs.nut',
+          '!!config/profession_strings.nut',
+          '!!config/professions_tree.nut',
+          '!!config/professions_tree_branches.nut',
+          'config/zz_background_profession_trees.nut',
+          'config/z_professions_exp.nut',
+        ].map((file) => ({
+          path: toPosixRelativePath(path.join(referenceRootDirectoryPath, file)),
+          role: 'Legends configuration',
+        }))
+      : []),
     { path: toPosixRelativePath(perkDefinitionsFilePath), role: 'perk definitions' },
     ...perkStringFileEntries.map((perkStringFileEntry) => ({
       path: perkStringFileEntry.sourceFilePath,
@@ -5471,6 +5840,9 @@ export async function createDataset(
   return {
     backgroundFitBackgrounds,
     backgroundFitRules,
+    ...(registry
+      ? { professionCatalog: await importProfessionCatalog(referenceRootDirectoryPath) }
+      : {}),
     generatedAt: new Date().toISOString(),
     perkCount: perkRecords.length,
     perks: perkRecords.toSorted((leftPerk, rightPerk) =>
@@ -5646,6 +6018,11 @@ export async function writeDatasetFile(
   dataset: LegendsPerksDataset,
   outputDirectoryPath = defaultDatasetOutputDirectoryPath,
 ): Promise<void> {
+  if (dataset.professionCatalog)
+    await writeJsonFile(
+      path.join(outputDirectoryPath, 'legends-professions.json'),
+      dataset.professionCatalog,
+    )
   await Promise.all([
     writeJsonFile(
       path.join(outputDirectoryPath, 'legends-background-fit.json'),

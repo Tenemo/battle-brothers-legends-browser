@@ -119,6 +119,35 @@ async function seedSavedBuildRecords(
   )
 }
 
+test('loads a 19.x saved build with renamed, merged, optional and removed picks', async ({
+  page,
+}) => {
+  await gotoBuildPlanner(page)
+  await seedSavedBuildRecords(page, [
+    {
+      ...createOverflowSavedBuildRecords(1)[0],
+      name: 'Legacy camp',
+      pickedPerkIds: [
+        'perk.legend_double_strike',
+        'perk.legend_entice',
+        'perk.legend_push',
+        'perk.legend_barter',
+      ],
+      optionalPerkIds: ['perk.legend_double_strike', 'perk.legend_push'],
+      referenceVersion: '19.4.23',
+    },
+  ])
+  await page.reload()
+  await page.getByRole('button', { name: 'Saved builds' }).click()
+  await expect(page.getByTestId('saved-build-card')).toContainText(
+    '2 of 3 perks available. 1 unavailable.',
+  )
+  await page.getByRole('button', { name: 'Load saved build Legacy camp' }).click()
+  await expect(getBuildPerksBar(page).getByText('Flux')).toBeVisible()
+  await expect(getBuildPerksBar(page).getByText('Manipulative')).toBeVisible()
+  await expectSearchParam(page, 'optional', 'Flux')
+})
+
 test('saves a build locally, copies its link, and loads it after a reload', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {

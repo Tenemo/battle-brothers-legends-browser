@@ -60,7 +60,7 @@ describe('background access source pills', () => {
       'Razed settlement situation',
     )
 
-    const holyCrusader = getBackground('background.legend_crusader')
+    const holyCrusader = getBackground('background.legend_commander_crusader')
     const holyCrusaderPills = getBackgroundAccessPills(holyCrusader)
 
     expect(getPillLabels(holyCrusader)).toEqual(['Origin', 'Event'])

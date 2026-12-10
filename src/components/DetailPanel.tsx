@@ -2437,6 +2437,35 @@ function renderBackgroundMetadataScalar(value: number | null) {
   return <span className={styles.detailMetadataValueText}>{value}</span>
 }
 
+function BackgroundStartingAttributes({
+  ranges,
+}: {
+  ranges: readonly LegendsBackgroundStartingAttributeRange[]
+}) {
+  const [actorType, setActorType] = useState('Living')
+  const actorTypes = Object.keys(ranges[0]?.actorRanges ?? {})
+  return (
+    <>
+      {actorTypes.length > 0 && (
+        <label>
+          Recruit type{' '}
+          <select value={actorType} onChange={(event) => setActorType(event.target.value)}>
+            {['Living', ...actorTypes].map((type) => (
+              <option key={type}>{type}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {renderBackgroundStartingAttributeRanges(
+        ranges.map((range) => {
+          const bounds = range.actorRanges?.[actorType]
+          return bounds ? { ...range, minimum: bounds[0], maximum: bounds[1] } : range
+        }),
+      )}
+    </>
+  )
+}
+
 function getBackgroundMetadataTraitIconPreloads(
   backgroundFit: RankedBackgroundFit,
 ): IdleImagePreload[] {
@@ -2593,7 +2622,7 @@ function BackgroundMetadataSectionContent({
         {renderBackgroundTalentAttributes(backgroundFit.excludedTalentAttributeNames)}
       </BackgroundMetadataSubsection>
       <BackgroundMetadataSubsection title="Starting attributes (level 1)">
-        {renderBackgroundStartingAttributeRanges(backgroundFit.startingAttributeRanges)}
+        <BackgroundStartingAttributes ranges={backgroundFit.startingAttributeRanges} />
       </BackgroundMetadataSubsection>
 
       {columnCampResourceModifierGroups.length > 0 ? (

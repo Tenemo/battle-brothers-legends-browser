@@ -57,6 +57,7 @@ const defaultSteamRootDirectoryPaths = [
 ]
 
 type LegendsIconSourceDataset = {
+  professionCatalog?: { professions: { iconPath: string }[] }
   backgroundFitBackgrounds: LegendsBackgroundFitBackgroundDefinition[]
   perks: Pick<LegendsPerkCatalogRecord, 'iconPath' | 'placements'>[]
 }
@@ -98,6 +99,8 @@ function chunkValues<T>(values: T[], maximumChunkLength: number): T[][] {
 
 export function collectRequiredGameIconPaths(dataset: LegendsIconSourceDataset): string[] {
   const iconPaths = new Set(appRequiredGameIconPaths.map(normalizeRelativeIconPath))
+  for (const profession of dataset.professionCatalog?.professions ?? [])
+    iconPaths.add(normalizeRelativeIconPath(profession.iconPath))
 
   for (const backgroundFitBackground of dataset.backgroundFitBackgrounds) {
     if (backgroundFitBackground.iconPath) {
@@ -195,7 +198,11 @@ async function readIconSourceDataset({
     ),
   ])
 
+  const professionFile = path.join(path.dirname(catalogDatasetFilePath), 'legends-professions.json')
   return {
+    professionCatalog: (await pathExists(professionFile))
+      ? JSON.parse(await readFile(professionFile, 'utf8'))
+      : undefined,
     backgroundFitBackgrounds: backgroundFitDataset.backgroundFitBackgrounds,
     perks: catalogDataset.perks,
   }
@@ -274,7 +281,9 @@ async function getRelevantArchivePaths(gameDirectoryPath: string): Promise<strin
     .toSorted((leftFileName, rightFileName) => rightFileName.localeCompare(leftFileName))
 
   return [
-    ...legendsAssetArchiveFileNames.map((fileName) => path.join(dataDirectoryPath, fileName)),
+    ...(process.env.LEGENDS_ASSET_ARCHIVE
+      ? [path.resolve(process.env.LEGENDS_ASSET_ARCHIVE)]
+      : legendsAssetArchiveFileNames.map((fileName) => path.join(dataDirectoryPath, fileName))),
     ...baseArchiveFileNames.map((fileName) => path.join(dataDirectoryPath, fileName)),
   ]
 }

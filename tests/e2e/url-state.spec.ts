@@ -85,6 +85,19 @@ test('stores readable filters and build state in the url and restores them on a 
   }
 })
 
+test('preserves both Underdog meanings and must-have priority in merged legacy links', async ({
+  page,
+}) => {
+  await gotoBuildPlannerUrl(
+    page,
+    '/?build=Entice,Revolt,Underdog,Underdog--perk.legend_underdog,Barter&optional=Revolt',
+  )
+  for (const name of ['Ironside', 'Underdog', 'Manipulative'])
+    await expect(getBuildPerksBar(page).getByText(name, { exact: true })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Barter' })).toBeVisible()
+  await expectSearchParam(page, 'optional', null)
+})
+
 test('restores duplicate-name build perks from disambiguated shared links', async ({ page }) => {
   await gotoBuildPlannerUrl(
     page,
@@ -93,17 +106,13 @@ test('restores duplicate-name build perks from disambiguated shared links', asyn
   )
 
   await expect(page.getByRole('heading', { level: 1, name: 'Build planner' })).toBeVisible()
-  await expect(page.getByText('2 perks picked.')).toBeVisible()
+  await expect(page.getByText('1 perk picked.')).toBeVisible()
   await expect(
     getBuildPerksBar(page).getByRole('button', {
       name: 'Chain Lightning, view from build planner',
     }),
-  ).toHaveCount(2)
-  await expectSearchParam(
-    page,
-    'build',
-    'Chain Lightning--perk.legend_chain_lightning,Chain Lightning--perk.legend_magic_chain_lightning',
-  )
+  ).toHaveCount(1)
+  await expectSearchParam(page, 'build', 'Chain Lightning')
   await expectSearchParam(page, 'origin-backgrounds', null)
   await expectSearchParam(page, 'event-backgrounds', null)
 })
@@ -126,11 +135,7 @@ test('restores renamed perks from legacy shared links', async ({ page }) => {
     getBuildPerksBar(page).getByRole('button', {
       name: 'Stupefy, view from build planner',
     }),
-  ).toHaveCount(2)
-  await expectSearchParam(
-    page,
-    'build',
-    'Flux,Stupefy--perk.legend_daze,Stupefy--perk.legend_magic_daze',
-  )
-  await expectSearchParam(page, 'optional', 'Flux,Stupefy--perk.legend_magic_daze')
+  ).toHaveCount(1)
+  await expectSearchParam(page, 'build', 'Flux,Cacophony,Stupefy')
+  await expectSearchParam(page, 'optional', 'Flux,Stupefy')
 })

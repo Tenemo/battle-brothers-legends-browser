@@ -12,7 +12,7 @@ function getBuildShareUrl(buildShareSearch: string): string {
   return new URL(buildSharePath, window.location.origin).toString()
 }
 
-async function copyTextToClipboard(text: string): Promise<void> {
+export async function copyTextToClipboard(text: string): Promise<void> {
   if (navigator.clipboard) {
     try {
       await navigator.clipboard.writeText(text)
