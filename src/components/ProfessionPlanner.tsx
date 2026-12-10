@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import rawCatalog from '../data/legends-professions.json'
 import type { ProfessionCatalog } from '../types/legends-perks'
 import { getGameIconUrl } from '../lib/game-icon-url'
@@ -46,6 +47,8 @@ function availableProfessions(
 
 export function ProfessionPlanner() {
   const dialog = useRef<HTMLDialogElement>(null)
+  const openedFromLink = useRef(false)
+  const planHeading = useRef<HTMLHeadingElement>(null)
   const [backgroundKey, setBackgroundKey] = useState('Apprentice')
   const [extraRoot, setExtraRoot] = useState('')
   const [enemy, setEnemy] = useState('')
@@ -58,7 +61,13 @@ export function ProfessionPlanner() {
     function restorePlan() {
       const params = new URLSearchParams(location.hash.slice(1))
       const selected = backgrounds.find((item) => item.key === params.get('profession-background'))
-      if (!selected) return
+      if (!selected) {
+        if (openedFromLink.current) dialog.current?.close()
+        openedFromLink.current = false
+        return
+      }
+      openedFromLink.current = true
+      setShareMessage('')
       const root = params.get('root') ?? '',
         favoured = params.get('enemy') ?? ''
       const rolledRoot =
@@ -92,6 +101,13 @@ export function ProfessionPlanner() {
     window.addEventListener('hashchange', restorePlan)
     return () => window.removeEventListener('hashchange', restorePlan)
   }, [])
+  function updatePlannedProfessions(nextPlan: string[]) {
+    flushSync(() => {
+      setPlan(nextPlan)
+      setShareMessage('')
+    })
+    planHeading.current?.focus()
+  }
   async function share() {
     const url = new URL(window.location.href)
     url.hash = new URLSearchParams({
@@ -101,7 +117,7 @@ export function ProfessionPlanner() {
       plan: plan.join(','),
     }).toString()
     try {
-      await copyTextToClipboard(url.href)
+      await copyTextToClipboard(url.href, dialog.current ?? document.body)
       setShareMessage('Profession link copied.')
     } catch {
       setShareMessage(url.href)
@@ -110,6 +126,7 @@ export function ProfessionPlanner() {
   return (
     <>
       <button
+        aria-haspopup="dialog"
         className={styles.trigger}
         type="button"
         onClick={() => {
@@ -124,7 +141,16 @@ export function ProfessionPlanner() {
         className={styles.dialog}
         ref={dialog}
         aria-labelledby="profession-heading"
-        onClose={() => setIsOpen(false)}
+        onClose={() => {
+          setIsOpen(false)
+          if (!openedFromLink.current) return
+          openedFromLink.current = false
+          const url = new URL(window.location.href)
+          const params = new URLSearchParams(url.hash.slice(1))
+          for (const key of ['profession-background', 'root', 'enemy', 'plan']) params.delete(key)
+          url.hash = params.toString()
+          window.history.replaceState(window.history.state, '', url)
+        }}
       >
         {isOpen && (
           <>
@@ -144,6 +170,7 @@ export function ProfessionPlanner() {
               <select
                 value={backgroundKey}
                 onChange={(event) => {
+                  setShareMessage('')
                   setBackgroundKey(event.target.value)
                   setPlan([])
                   setExtraRoot('')
@@ -165,6 +192,7 @@ export function ProfessionPlanner() {
               <select
                 value={extraRoot}
                 onChange={(event) => {
+                  setShareMessage('')
                   setExtraRoot(event.target.value)
                   setPlan([])
                 }}
@@ -190,6 +218,7 @@ export function ProfessionPlanner() {
                 <select
                   value={enemy}
                   onChange={(event) => {
+                    setShareMessage('')
                     setEnemy(event.target.value)
                     setPlan([])
                   }}
@@ -212,7 +241,7 @@ export function ProfessionPlanner() {
               Known at recruitment:{' '}
               {background.known.map((key) => names.get(key)).join(', ') || 'None'}
             </p>
-            <h3>
+            <h3 ref={planHeading} tabIndex={-1}>
               Planned professions ({plan.length} {plan.length === 1 ? 'point' : 'points'})
             </h3>
             {plan.length > 0 && (
@@ -222,7 +251,7 @@ export function ProfessionPlanner() {
                     <li key={key}>{names.get(key)}</li>
                   ))}
                 </ol>
-                <button type="button" onClick={() => setPlan(plan.slice(0, -1))}>
+                <button type="button" onClick={() => updatePlannedProfessions(plan.slice(0, -1))}>
                   Undo last choice
                 </button>
               </>
@@ -232,7 +261,10 @@ export function ProfessionPlanner() {
             <ul>
               {available.map((profession) => (
                 <li key={profession.key}>
-                  <button type="button" onClick={() => setPlan([...plan, profession.key])}>
+                  <button
+                    type="button"
+                    onClick={() => updatePlannedProfessions([...plan, profession.key])}
+                  >
                     <img
                       src={getGameIconUrl(profession.iconPath, 32) ?? undefined}
                       alt=""
@@ -248,7 +280,7 @@ export function ProfessionPlanner() {
             <button type="button" onClick={share}>
               Copy profession plan link
             </button>
-            <output>{shareMessage}</output>
+            <output className={styles.shareMessage}>{shareMessage}</output>
           </>
         )}
       </dialog>

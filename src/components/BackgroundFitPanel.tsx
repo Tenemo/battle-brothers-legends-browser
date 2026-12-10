@@ -555,7 +555,7 @@ export function BackgroundFitPanel({
                           backgroundFitFilterButtonRef.current?.focus()
                         }}
                         ref={backgroundFitFilterPopoverRef}
-                        role="group"
+                        role="region"
                         style={backgroundFitFilterPopoverPlacement ?? undefined}
                       >
                         <label

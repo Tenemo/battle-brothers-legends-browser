@@ -409,7 +409,7 @@ async function readMobileTouchTargetMetrics(page: Page) {
         name: 'planner section toggle',
         selector: '[data-testid="planner-section-toggle"]',
       },
-      { name: 'category filter', selector: 'button[aria-label="Enable category Weapon"]' },
+      { name: 'category filter', selector: 'button[aria-label^="Enable category Weapon "]' },
       { name: 'category filters rail', selector: 'button[aria-label="Collapse category filters"]' },
       { name: 'background fit rail', selector: 'button[aria-label="Collapse background fit"]' },
     ]

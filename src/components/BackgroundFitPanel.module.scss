@@ -268,7 +268,7 @@
     }
   }
 
-  .backgroundFitAccordionTrigger {
+  .backgroundFitCardContent {
     --background-fit-card-padding-block: var(--space-control-inline);
     --background-fit-card-padding-inline: var(--space-control-inline);
 
@@ -289,13 +289,25 @@
       box-shadow var(--motion-fast-duration) ease;
 
     &:hover,
-    &:focus-visible {
+    &:focus-within {
       background: rgb(28 23 20 / 0.42);
     }
 
-    &:focus-visible {
+    &:has(.backgroundNameButton:focus-visible) {
       @include focus-ring;
     }
+  }
+
+  .backgroundNameButton {
+    min-height: 24px;
+    min-width: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
   }
 
   .backgroundFitCardHeader {
@@ -626,6 +638,11 @@
   }
 
   @include mobile {
+    .backgroundNameButton {
+      min-width: 40px;
+      min-height: 40px;
+    }
+
     .backgroundFitPanelBody {
       max-height: var(--primitive-length-24rem);
     }
@@ -638,7 +655,7 @@
       padding-bottom: var(--space-sm);
     }
 
-    .backgroundFitAccordionTrigger {
+    .backgroundFitCardContent {
       --background-fit-card-padding-block: var(--space-xs);
       --background-fit-card-padding-inline: var(--space-sm);
     }

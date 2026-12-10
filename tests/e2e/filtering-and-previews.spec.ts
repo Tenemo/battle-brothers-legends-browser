@@ -526,7 +526,10 @@ test('reorders categories and perk groups around the active perk search query an
     .getByTestId('category-sidebar')
     .getByRole('button', { name: /^Enable category /u })
 
-  await expect(categoryButtons.first()).toHaveAttribute('aria-label', 'Enable category Other')
+  await expect(categoryButtons.first()).toHaveAttribute(
+    'aria-label',
+    'Enable category Other 17 perks',
+  )
 
   await expandCategory(page, 'Other')
   await expect(page.getByLabel('Search perks')).toHaveValue('Shady')
@@ -539,7 +542,10 @@ test('reorders categories and perk groups around the active perk search query an
     .getByTestId('category-sidebar')
     .getByRole('button', { name: /^Select perk group /u })
 
-  await expect(perkGroupButtons.first()).toHaveAttribute('aria-label', 'Select perk group Shady')
+  await expect(perkGroupButtons.first()).toHaveAttribute(
+    'aria-label',
+    'Select perk group Shady 3 perks',
+  )
   await expect(
     page.getByTestId('category-sidebar').locator('[data-search-highlight="true"]'),
   ).toContainText(['Shady'])

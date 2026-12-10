@@ -1140,7 +1140,7 @@ test('positions veteran interval pills at the bottom right without reserving tab
   })
 
   const veteranBadgeMetrics = await fishermanCard.evaluate((card) => {
-    const trigger = card.querySelector('button')
+    const trigger = card.querySelector('[data-testid="background-fit-card-content"]')
     const headerMain = card.querySelector('[class*="backgroundFitCardHeaderMain"]')
     const metricTable = card.querySelector('[data-testid="background-fit-summary-table"]')
     const metricValues = [...card.querySelectorAll('[data-testid="background-fit-summary-value"]')]
@@ -1246,7 +1246,7 @@ test('filters source backgrounds from the background search menu', async ({ page
 
   await filterBackgroundsButton.click()
 
-  const backgroundFiltersGroup = page.getByRole('group', {
+  const backgroundFiltersGroup = page.getByRole('region', {
     name: 'Background filters',
   })
   const originBackgroundsCheckbox = backgroundFiltersGroup.getByRole('checkbox', {
@@ -1389,7 +1389,7 @@ test('filters source backgrounds from the background search menu', async ({ page
       }),
     })
     await sharedFilterBackgroundsButton.click()
-    const sharedBackgroundFiltersGroup = sharedPage.getByRole('group', {
+    const sharedBackgroundFiltersGroup = sharedPage.getByRole('region', {
       name: 'Background filters',
     })
 
@@ -1464,7 +1464,7 @@ test('filters source backgrounds from the background search menu', async ({ page
   await page.getByLabel('Search perks').click()
   await expect(filterBackgroundsButton).toHaveAttribute('aria-expanded', 'false')
   await expect(
-    page.getByRole('group', {
+    page.getByRole('region', {
       name: 'Background filters',
     }),
   ).toHaveCount(0)
@@ -1504,7 +1504,7 @@ test('keeps the background filter dropdown visible above overlapped content', as
   ).toBeVisible()
   await filterBackgroundsButton.click()
 
-  const backgroundFiltersGroup = page.getByRole('group', {
+  const backgroundFiltersGroup = page.getByRole('region', {
     name: 'Background filters',
   })
 

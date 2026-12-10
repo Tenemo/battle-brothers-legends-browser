@@ -356,7 +356,7 @@ describe('app', () => {
 
     await user.click(within(backgroundFitPanel).getByRole('button', { name: 'Filter backgrounds' }))
 
-    const backgroundFiltersGroup = screen.getByRole('group', { name: 'Background filters' })
+    const backgroundFiltersGroup = screen.getByRole('region', { name: 'Background filters' })
 
     const allowBookCheckbox = within(backgroundFiltersGroup).getByRole('checkbox', {
       name: 'Allow a book',
@@ -482,7 +482,7 @@ describe('app', () => {
     ).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Expand category Magic' }))
-    await user.click(screen.getByRole('button', { name: 'Select perk group Evocation' }))
+    await user.click(screen.getByRole('button', { name: 'Select perk group Evocation 1 perk' }))
 
     await waitFor(() => {
       expect(perkSearchInput).toHaveValue('')
