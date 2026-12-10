@@ -23,26 +23,40 @@ async function checkAccessibility(page: Page) {
   ).toEqual([])
 }
 
-test('checks accessible names, contrast and semantics across planner surfaces', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await gotoBuildPlannerUrl(page, '/?build=Clarity,Perfect+Focus&detail=perk&perk=Clarity')
-  await checkAccessibility(page)
-  await page.getByLabel('Search perks').fill('Clarity')
-  await expect(page.getByRole('button', { name: 'Inspect Clarity', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Expand category Traits' }).click()
-  await checkAccessibility(page)
-  await page.getByRole('button', { name: 'Filter perks' }).click()
-  await checkAccessibility(page)
-  await page.getByRole('button', { name: 'Filter perks' }).click()
-  await page.getByRole('button', { name: 'Saved builds', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: 'Saved builds' })).toBeVisible()
-  await checkAccessibility(page)
-  await page.getByRole('button', { name: 'Close saved builds' }).click()
-  await page.getByRole('button', { name: 'Professions', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: 'Profession planner' })).toBeVisible()
-  await checkAccessibility(page)
+test.describe('Planner accessibility', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await gotoBuildPlannerUrl(page, '/?build=Clarity,Perfect+Focus&detail=perk&perk=Clarity')
+  })
+
+  test('shared workspace', async ({ page }) => {
+    await checkAccessibility(page)
+  })
+
+  test.describe('with a filtered and expanded category', () => {
+    test.beforeEach(async ({ page }) => {
+      await page.getByLabel('Search perks').fill('Clarity')
+      await expect(page.getByRole('button', { name: 'Inspect Clarity', exact: true })).toBeVisible()
+      await page.getByRole('button', { name: 'Expand category Traits' }).click()
+    })
+    test('category results', async ({ page }) => {
+      await checkAccessibility(page)
+    })
+    test('perk filter menu', async ({ page }) => {
+      await page.getByRole('button', { name: 'Filter perks' }).click()
+      await checkAccessibility(page)
+    })
+    for (const [button, dialog] of [
+      ['Saved builds', 'Saved builds'],
+      ['Professions', 'Profession planner'],
+    ]) {
+      test(dialog + ' dialog', async ({ page }) => {
+        await page.getByRole('button', { name: button, exact: true }).click()
+        await expect(page.getByRole('dialog', { name: dialog })).toBeVisible()
+        await checkAccessibility(page)
+      })
+    }
+  })
 })
 
 test('fits profession controls at narrow widths and keeps keyboard focus through picks and undo', async ({
@@ -229,29 +243,35 @@ test('loads visible combat and profession images and enforces the profession poi
   expect(errors).toEqual([])
 })
 
-test('exposes background details, filters and clear confirmation to assistive technology', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await gotoBuildPlannerUrl(
-    page,
-    '/?detail=background&background=background.executioner&background-source=executioner-southern&build=Clarity',
-    { width: 1024, height: 768 },
-  )
-  await page.getByRole('button', { name: 'Background details' }).click()
-  await checkAccessibility(page)
-  const expand = page.getByRole('button', { name: 'Expand background fit' })
-  if (await expand.isVisible()) await expand.click()
-  await page.getByRole('button', { name: 'Filter backgrounds' }).click()
-  const filters = page.getByRole('region', { name: 'Background filters' })
-  await expect(filters).toBeVisible()
-  await checkAccessibility(page)
-  await filters.getByRole('checkbox').first().focus()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('button', { name: 'Filter backgrounds' })).toBeFocused()
-  await page.getByTestId('clear-build-button').click()
-  await expect(page.getByRole('alertdialog')).toBeVisible()
-  await checkAccessibility(page)
+test.describe('Background planning accessibility', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await gotoBuildPlannerUrl(
+      page,
+      '/?detail=background&background=background.executioner&background-source=executioner-southern&build=Clarity',
+      { width: 1024, height: 768 },
+    )
+    await page.getByRole('button', { name: 'Background details' }).click()
+  })
+  test('expanded background details', async ({ page }) => {
+    await checkAccessibility(page)
+  })
+  test('background filter menu and keyboard dismissal', async ({ page }) => {
+    const expand = page.getByRole('button', { name: 'Expand background fit' })
+    if (await expand.isVisible()) await expand.click()
+    await page.getByRole('button', { name: 'Filter backgrounds' }).click()
+    const filters = page.getByRole('region', { name: 'Background filters' })
+    await expect(filters).toBeVisible()
+    await checkAccessibility(page)
+    await filters.getByRole('checkbox').first().focus()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Filter backgrounds' })).toBeFocused()
+  })
+  test('clear confirmation', async ({ page }) => {
+    await page.getByTestId('clear-build-button').click()
+    await expect(page.getByRole('alertdialog')).toBeVisible()
+    await checkAccessibility(page)
+  })
 })
 
 test('keeps controls below a full mobile results list visible and tappable after scrolling', async ({
