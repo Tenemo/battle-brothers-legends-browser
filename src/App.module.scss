@@ -316,11 +316,16 @@
     }
 
     .heroTopActions {
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      place-items: center start;
       width: 100%;
     }
 
     .heroMeta {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: stretch;
       justify-content: flex-start;
     }
 

@@ -50,6 +50,17 @@ test('fits profession controls at narrow widths and keeps keyboard focus through
   browserName,
 }) => {
   await gotoBuildPlannerUrl(page, '/', { width: 320, height: 640 })
+  const catalogSummary = page.getByRole('banner').locator('dl')
+  expect(
+    await catalogSummary.evaluate((summary) => {
+      const bounds = summary.getBoundingClientRect()
+      return [...summary.querySelectorAll('dt,dd')].every(
+        (item) =>
+          item.getBoundingClientRect().right <= bounds.right &&
+          item.getBoundingClientRect().left >= bounds.left,
+      )
+    }),
+  ).toBe(true)
   const trigger = page.getByRole('button', { name: 'Professions', exact: true })
   await trigger.focus()
   await page.keyboard.press('Enter')
