@@ -111,6 +111,9 @@
   }
 
   .savedBuildsStatusMessage {
+    // Keep saved-build controls still when transient feedback clears during a pointer press.
+    min-block-size: calc(1lh + 2 * var(--space-md) + 2 * var(--primitive-length-1px));
+    flex-shrink: 0;
     margin: 0;
     border: var(--primitive-length-1px) solid var(--border-success);
     border-radius: var(--radius-lg);
@@ -119,6 +122,11 @@
     color: var(--text-success);
     font-size: var(--type-body-size);
     line-height: var(--type-body-line-height);
+
+    &:empty {
+      background: transparent;
+      border-color: transparent;
+    }
 
     &[data-status='error'] {
       border-color: var(--border-danger);

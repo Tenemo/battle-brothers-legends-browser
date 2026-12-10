@@ -503,7 +503,7 @@ test('overwrites a saved build after confirmation', async ({ page }) => {
   await page.clock.runFor(500)
   await expect(page.getByRole('status')).toHaveText('Saved build')
   await page.clock.runFor(savedBuildOperationStatusVisibleDurationMilliseconds - 500 + 1)
-  await expect(page.getByRole('status')).toHaveCount(0)
+  await expect(page.getByRole('status')).toHaveText('')
   await page.clock.resume()
 
   await closeSavedBuildsDialog(page)
@@ -607,4 +607,26 @@ test('dismisses the saved builds modal with Escape or a backdrop click and resto
   await expect(dialog).toHaveCount(0)
   await expect(trigger).toBeFocused()
   expect(new URL(page.url()).searchParams.get('build')).toBe('Clarity')
+})
+
+test('holds the load action in place when save confirmation expires during a press', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await gotoBuildPlannerUrl(page, '/?build=Clarity', { width: 390, height: 760 })
+  await page.getByRole('button', { name: 'Saved builds', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Saved builds' })
+  await dialog.getByLabel('Build name').fill('Steady')
+  await dialog.getByRole('button', { name: 'Save current', exact: true }).click()
+  await expect(dialog.getByRole('status')).toHaveText('Saved build')
+  const load = dialog.getByRole('button', { name: 'Load saved build Steady' })
+  const before = await load.boundingBox()
+  await page.mouse.move(before!.x + before!.width / 2, before!.y + before!.height - 4)
+  await page.mouse.down()
+  await page.clock.runFor(savedBuildOperationStatusVisibleDurationMilliseconds + 1)
+  await expect(dialog.getByRole('status')).toHaveText('')
+  const after = await load.boundingBox()
+  await page.mouse.up()
+  expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1)
+  await expect(dialog).toHaveCount(0)
 })

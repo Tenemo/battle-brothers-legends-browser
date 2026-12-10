@@ -361,15 +361,13 @@ export function SavedBuildsDialog({
         </div>
       </form>
 
-      {statusLabel ? (
-        <p
-          className={styles.savedBuildsStatusMessage}
-          data-status={savedBuildsErrorMessage ? 'error' : 'success'}
-          role={savedBuildsErrorMessage ? 'alert' : 'status'}
-        >
-          {statusLabel}
-        </p>
-      ) : null}
+      <p
+        className={styles.savedBuildsStatusMessage}
+        data-status={savedBuildsErrorMessage ? 'error' : 'success'}
+        role={savedBuildsErrorMessage ? 'alert' : 'status'}
+      >
+        {statusLabel}
+      </p>
 
       <div
         className={joinClassNames(styles.savedBuildsList, 'app-scrollbar')}

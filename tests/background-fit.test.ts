@@ -2070,7 +2070,13 @@ describe('background fit', () => {
 
       return perk
     })
-    const engine = createBackgroundFitEngine(legendsBackgroundFitDataset)
+    const engine = createBackgroundFitEngine({
+      ...legendsBackgroundFitDataset,
+      backgroundFitBackgrounds: legendsBackgroundFitDataset.backgroundFitBackgrounds.filter(
+        (background) =>
+          background.backgroundName === 'Bastard' || background.backgroundName === 'Foot Soldier',
+      ),
+    })
     const backgroundsByName = new Map(
       engine
         .getBackgroundFitView(denseBuildPerks, defaultStudyResources)
