@@ -28,6 +28,9 @@ test('checks accessible names, contrast and semantics across planner surfaces', 
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await gotoBuildPlannerUrl(page, '/?build=Clarity,Perfect+Focus&detail=perk&perk=Clarity')
+  await checkAccessibility(page)
+  await page.getByLabel('Search perks').fill('Clarity')
+  await expect(page.getByRole('button', { name: 'Inspect Clarity', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Expand category Traits' }).click()
   await checkAccessibility(page)
   await page.getByRole('button', { name: 'Filter perks' }).click()
@@ -44,6 +47,7 @@ test('checks accessible names, contrast and semantics across planner surfaces', 
 
 test('fits profession controls at narrow widths and keeps keyboard focus through picks and undo', async ({
   page,
+  browserName,
 }) => {
   await gotoBuildPlannerUrl(page, '/', { width: 320, height: 640 })
   const trigger = page.getByRole('button', { name: 'Professions', exact: true })
@@ -55,7 +59,9 @@ test('fits profession controls at narrow widths and keeps keyboard focus through
   await dialog.getByRole('button', { name: 'Woodworking', exact: true }).focus()
   await page.keyboard.press('Enter')
   await expect(dialog.getByRole('heading', { name: 'Planned professions (1 point)' })).toBeFocused()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(
+    browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab',
+  )
   await expect(dialog.getByRole('button', { name: 'Undo last choice' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(
@@ -235,4 +241,37 @@ test('exposes background details, filters and clear confirmation to assistive te
   await page.getByTestId('clear-build-button').click()
   await expect(page.getByRole('alertdialog')).toBeVisible()
   await checkAccessibility(page)
+})
+
+test('keeps controls below a full mobile results list visible and tappable after scrolling', async ({
+  page,
+}) => {
+  await gotoBuildPlannerUrl(page, '/?build=Clarity,Perfect+Focus&detail=perk&perk=Clarity', {
+    width: 390,
+    height: 844,
+  })
+  const categoryRail = page.getByRole('button', { name: 'Collapse category filters' })
+  const backgroundRail = page.getByRole('button', { name: /^(Expand|Collapse) background fit$/ })
+  for (const control of [categoryRail, backgroundRail]) {
+    await control.scrollIntoViewIfNeeded()
+    const hit = await control.evaluate((button) => {
+      const bounds = button.getBoundingClientRect()
+      return [0.2, 0.5, 0.8].every((fraction) =>
+        button.contains(
+          document.elementFromPoint(
+            bounds.left + bounds.width * fraction,
+            bounds.top + bounds.height / 2,
+          ),
+        ),
+      )
+    })
+    expect(hit).toBe(true)
+    const expanded = await control.getAttribute('aria-expanded')
+    await control.click()
+    const rail =
+      control === categoryRail
+        ? page.getByRole('button', { name: 'Expand category filters' })
+        : backgroundRail
+    await expect(rail).toHaveAttribute('aria-expanded', expanded === 'true' ? 'false' : 'true')
+  }
 })
