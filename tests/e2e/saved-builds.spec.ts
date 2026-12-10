@@ -138,6 +138,7 @@ test('loads a 19.x saved build with renamed, merged, optional and removed picks'
     },
   ])
   await page.reload()
+  await expectBuildPlannerAppReady(page)
   await page.getByRole('button', { name: 'Saved builds' }).click()
   await expect(page.getByTestId('saved-build-card')).toContainText(
     '2 of 3 perks available. 1 unavailable.',

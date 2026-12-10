@@ -12,29 +12,36 @@ test('browser can render the production build planner', async ({ page }) => {
   await gotoBuildPlanner(page)
 })
 
-test('keeps the deployed shell readable and enables controls when hydration completes', async ({
-  page,
-}) => {
-  let resumeHydration!: () => void
-  const allowed = new Promise<void>((resolve) => {
-    resumeHydration = resolve
+for (const [name, path] of [
+  ['home', '/'],
+  ['shared build', '/?build=Clarity'],
+]) {
+  test(`keeps the deployed ${name} readable and enables controls when hydration completes`, async ({
+    page,
+  }) => {
+    let resumeHydration!: () => void
+    const allowed = new Promise<void>((resolve) => {
+      resumeHydration = resolve
+    })
+    await page.route('**/hydrate-loader.js', async (route) => {
+      await allowed
+      await route.continue()
+    })
+    const trigger = page.getByRole('button', { name: 'Saved builds', exact: true })
+    try {
+      await page.goto(path, { waitUntil: 'domcontentloaded' })
+      await expect(page.getByRole('heading', { name: 'Build planner', level: 1 })).toBeVisible()
+      await expect(trigger).toBeDisabled()
+      await expect(
+        page.getByRole('link', {
+          name: 'Open the Battle Brothers Legends mod repository on GitHub',
+        }),
+      ).toHaveAttribute('href', /Legends-public$/)
+    } finally {
+      resumeHydration()
+    }
+    await expect(trigger).toBeEnabled()
+    await trigger.click()
+    await expect(page.getByRole('dialog', { name: 'Saved builds' })).toBeVisible()
   })
-  await page.route('**/hydrate-loader.js', async (route) => {
-    await allowed
-    await route.continue()
-  })
-  const trigger = page.getByRole('button', { name: 'Saved builds', exact: true })
-  try {
-    await page.goto('/', { waitUntil: 'domcontentloaded' })
-    await expect(page.getByRole('heading', { name: 'Build planner', level: 1 })).toBeVisible()
-    await expect(trigger).toBeDisabled()
-    await expect(
-      page.getByRole('link', { name: 'Open the Battle Brothers Legends mod repository on GitHub' }),
-    ).toHaveAttribute('href', /Legends-public$/)
-  } finally {
-    resumeHydration()
-  }
-  await expect(trigger).toBeEnabled()
-  await trigger.click()
-  await expect(page.getByRole('dialog', { name: 'Saved builds' })).toBeVisible()
-})
+}
