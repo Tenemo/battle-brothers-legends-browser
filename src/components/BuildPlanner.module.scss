@@ -1,5 +1,12 @@
 @use '../styles/mixins' as *;
 
+@mixin highlighted-planner-card {
+  border-color: var(--border-strong);
+  background: var(--surface-result-active);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-selected-ring);
+}
+
 @layer components {
   .buildPlanner {
     --planner-base-perk-row-min-height: var(--primitive-length-3-45rem);
@@ -449,8 +456,6 @@
   }
 
   .plannerSlotPerk {
-    --focus-ring: #edc58e;
-
     position: relative;
     display: flex;
     align-items: stretch;
@@ -497,12 +502,6 @@
       border-color: var(--border-planner-must-have);
       background: var(--surface-planner-must-have);
       color: #f6ebd9;
-
-      &:is(:hover, :focus-within, [data-highlighted='true'])[data-planner-item='picked-perk'] {
-        border-color: var(--border-planner-must-have-active);
-        background: var(--surface-planner-must-have-active);
-        box-shadow: var(--shadow-planner-must-have-active);
-      }
     }
 
     &:hover,
@@ -527,13 +526,10 @@
       &[data-selected='true'] {
         background: var(--surface-planner-optional-active);
       }
+    }
 
-      &:is(:hover, :focus-within, [data-highlighted='true'])[data-planner-item='picked-perk'] {
-        border-color: var(--border-planner-optional-active);
-        background: var(--surface-planner-optional-active);
-        color: #c9c0b5;
-        box-shadow: var(--shadow-planner-optional-active);
-      }
+    &[data-planner-item='picked-perk']:is(:hover, :focus-within, [data-highlighted='true']) {
+      @include highlighted-planner-card;
     }
   }
 
@@ -751,10 +747,7 @@
     &:focus-within,
     &[data-highlighted='true'],
     &[data-has-highlighted-perk='true'] {
-      border-color: var(--border-strong);
-      background: var(--surface-result-active);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-selected-ring);
+      @include highlighted-planner-card;
     }
 
     &[data-selected-highlighted='true'] {

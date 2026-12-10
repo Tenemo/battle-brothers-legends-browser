@@ -551,14 +551,10 @@ test('build planner separates shared and individual perk groups without layout d
   await expect(pickedPerkRemoveControl).toBeVisible()
   await expect(pickedPerkRemoveButton).toBeVisible()
   await pickedPerkRemoveButton.hover()
-  await expect(pickedPerkTile).toHaveCSS('background-image', /linear-gradient/)
-  const activeMustHaveBorder = await getResolvedCssBorderColor(
-    page,
-    'var(--border-planner-must-have-active)',
-  )
+  await expect(pickedPerkTile).toHaveCSS('background-color', activePlannerSurfaceColor)
   await waitForCssRgbColor(
     () => pickedPerkTile.evaluate((element) => getComputedStyle(element).borderTopColor),
-    activeMustHaveBorder,
+    activePlannerBorderColor,
   )
 
   const hoverMetricsAfter = await pickedPerkTile.evaluate((element) => {
@@ -566,7 +562,7 @@ test('build planner separates shared and individual perk groups without layout d
     const computedStyle = window.getComputedStyle(element)
 
     return {
-      backgroundImage: computedStyle.backgroundImage,
+      backgroundColor: computedStyle.backgroundColor,
       borderColor: computedStyle.borderTopColor,
       tileRectangle: {
         right: tileRectangle.right,
@@ -575,8 +571,8 @@ test('build planner separates shared and individual perk groups without layout d
     }
   })
 
-  expect(hoverMetricsAfter.backgroundImage).toContain('rgb(100, 73, 44)')
-  expectCssRgbColorsToMatch(hoverMetricsAfter.borderColor, activeMustHaveBorder)
+  expect(hoverMetricsAfter.backgroundColor).toBe(activePlannerSurfaceColor)
+  expectCssRgbColorsToMatch(hoverMetricsAfter.borderColor, activePlannerBorderColor)
   expect(
     Math.abs(hoverMetricsAfter.tileRectangle.top - hoverMetricsBefore.tileRectangle.top),
   ).toBeLessThanOrEqual(1)
@@ -1560,14 +1556,7 @@ test('visually highlights optional picked perks from matching group hover', asyn
     page,
     'var(--surface-result-active)',
   )
-  const activeOptionalPlannerSurfaceColor = await getResolvedCssBackgroundColor(
-    page,
-    'var(--surface-planner-optional-active)',
-  )
-  const activeOptionalPlannerBorderColor = await getResolvedCssBorderColor(
-    page,
-    'var(--border-planner-optional-active)',
-  )
+  const activePlannerBorderColor = await getResolvedCssBorderColor(page, 'var(--border-strong)')
   const buildPerksBar = getBuildPerksBar(page)
   const brawnyPickedPerkTile = buildPerksBar
     .getByTestId('planner-slot-perk')
@@ -1616,20 +1605,19 @@ test('visually highlights optional picked perks from matching group hover', asyn
   await expect(optionalBrawnyPickedPerkTile).toHaveAttribute('data-requirement', 'optional')
   await expect(optionalBrawnyPickedPerkTile).toHaveAttribute('data-highlighted', 'true')
   expect(optionalBrawnyBaseBackgroundColor).not.toBe(activePlannerSurfaceColor)
-  expect(activeOptionalPlannerSurfaceColor).not.toBe(activePlannerSurfaceColor)
   await expect
     .poll(() =>
       optionalBrawnyPickedPerkTile.evaluate(
         (element) => window.getComputedStyle(element).backgroundColor,
       ),
     )
-    .toBe(activeOptionalPlannerSurfaceColor)
+    .toBe(activePlannerSurfaceColor)
   await waitForCssRgbColor(
     () =>
       optionalBrawnyPickedPerkTile.evaluate(
         (element) => window.getComputedStyle(element).borderTopColor,
       ),
-    activeOptionalPlannerBorderColor,
+    activePlannerBorderColor,
   )
 })
 
@@ -3048,7 +3036,9 @@ test('keeps chained picks prominent when inspecting an optional perk', async ({ 
   )
 })
 
-test('shows a highlight stripe only on the matching picks in a mixed build', async ({ page }) => {
+test('uses the group highlight on matching required and optional picks in a mixed build', async ({
+  page,
+}) => {
   const params = new URLSearchParams({
     build:
       "Net Mastery,Browbeater's Bludgeon,Butchers Fillet,Dedication,Inventor's Armaments,Sleight of Hand",
@@ -3059,22 +3049,39 @@ test('shows a highlight stripe only on the matching picks in a mixed build', asy
   const groups = getBuildIndividualGroupsList(page)
   const nets = tiles.filter({ hasText: 'Net Mastery' })
   const inventor = tiles.filter({ hasText: "Inventor's Armaments" })
-  const stripe = /0px 3px 0px/
+  const activeFill = await getResolvedCssBackgroundColor(page, 'var(--surface-result-active)')
+  const dedication = tiles.filter({ hasText: 'Dedication' })
+  const readHighlight = (tile: Locator) =>
+    tile.evaluate((el) => {
+      const css = getComputedStyle(el)
+      return [
+        css.backgroundColor,
+        css.backgroundImage,
+        css.borderTopColor,
+        css.borderTopWidth,
+        css.boxShadow,
+      ]
+    })
   await expect(tiles).toHaveCount(6)
-  await expect(nets).not.toHaveCSS('box-shadow', stripe)
-  await groups
-    .getByRole('button', { name: 'Select perk group Nets', exact: true })
-    .hover({ position: { x: 50, y: 10 } })
-  await expect(nets).toHaveAttribute('data-highlighted', 'true')
-  await expect(nets).toHaveCSS('box-shadow', stripe)
-  await expect(tiles.filter({ hasText: 'Dedication' })).not.toHaveCSS('box-shadow', stripe)
-  await groups
-    .getByRole('button', { name: 'Select perk group Inventor', exact: true })
-    .hover({ position: { x: 50, y: 10 } })
-  await expect(inventor).toHaveAttribute('data-highlighted', 'true')
-  await expect(inventor).toHaveCSS('box-shadow', stripe)
-  await expect(inventor).toHaveCSS('background-image', 'none')
-  await expect(nets).not.toHaveCSS('box-shadow', stripe)
-  await page.mouse.move(1, 1)
-  await expect(inventor).not.toHaveCSS('box-shadow', stripe)
+  for (const [name, match] of [
+    ['Nets', nets],
+    ['Inventor', inventor],
+  ] as const) {
+    const button = groups.getByRole('button', { name: 'Select perk group ' + name, exact: true })
+    const group = groups
+      .getByTestId('planner-group-card')
+      .filter({ has: page.getByRole('button', { name: 'Select perk group ' + name, exact: true }) })
+    await button.hover({ position: { x: 50, y: 10 } })
+    await expect(match).toHaveAttribute('data-highlighted', 'true')
+    await expect(group).toHaveCSS('background-color', activeFill)
+    await expect(match).toHaveCSS('background-color', activeFill)
+    await expect(group).toHaveCSS('border-top-width', '1px')
+    await expect(async () => {
+      expect(await readHighlight(match)).toEqual(await readHighlight(group))
+    }).toPass({ timeout: 5000 })
+    await expect(dedication).not.toHaveCSS('background-color', activeFill)
+    await page.mouse.move(1, 1)
+    await expect(match).toHaveAttribute('data-highlighted', 'false')
+    await expect(match).not.toHaveCSS('background-color', activeFill)
+  }
 })

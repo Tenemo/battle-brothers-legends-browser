@@ -298,7 +298,6 @@ $primitive-rgb-colors: (
     --surface-result-active: var(--surface-control-active);
     --surface-result-muted: rgb(18 15 13 / 0.58);
     --surface-planner-must-have: linear-gradient(112deg, #292117, #201a14);
-    --surface-planner-must-have-active: linear-gradient(112deg, #64492c, #41301f);
     --surface-planner-optional: #121110;
     --surface-planner-optional-active: #211e1b;
     --surface-card: rgb(18 15 13 / 0.88);
@@ -312,9 +311,7 @@ $primitive-rgb-colors: (
     --border-subtle: rgb(204 155 84 / 0.12);
     --border-muted: rgb(204 155 84 / 0.14);
     --border-planner-must-have: #64503a;
-    --border-planner-must-have-active: #dcad6d;
     --border-planner-optional: #39342f;
-    --border-planner-optional-active: #a19484;
     --border-strong: var(--accent-color);
     --border-overlay: rgb(204 155 84 / 0.18);
     --border-danger: rgb(190 80 64 / 0.54);
@@ -334,8 +331,6 @@ $primitive-rgb-colors: (
     --shadow-icon-drop: 0 2px 2px rgb(0 0 0 / 0.42);
     --shadow-tooltip-indicator: 0 0 10px rgb(221 176 123 / 0.32);
     --shadow-selected-ring: inset 0 0 0 1px rgb(204 155 84 / 0.12);
-    --shadow-planner-must-have-active: inset 0 3px 0 #f0c482;
-    --shadow-planner-optional-active: inset 0 3px 0 #c4b8a7;
     --shadow-planner-option: 0 0 0 1px rgb(221 176 123 / 0.18), 0 0 12px rgb(221 176 123 / 0.26);
     --highlight-white-subtle: rgb(255 255 255 / 0.04);
     --control-height-sm: 1.9rem;
