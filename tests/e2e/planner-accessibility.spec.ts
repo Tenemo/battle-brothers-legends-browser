@@ -261,28 +261,23 @@ test('keeps controls below a full mobile results list visible and tappable after
     width: 390,
     height: 844,
   })
-  const categoryRail = page.getByRole('button', { name: 'Collapse category filters' })
-  const backgroundRail = page.getByRole('button', { name: /^(Expand|Collapse) background fit$/ })
-  for (const control of [categoryRail, backgroundRail]) {
-    await control.scrollIntoViewIfNeeded()
-    const hit = await control.evaluate((button) => {
-      const bounds = button.getBoundingClientRect()
-      return [0.2, 0.5, 0.8].every((fraction) =>
-        button.contains(
-          document.elementFromPoint(
-            bounds.left + bounds.width * fraction,
-            bounds.top + bounds.height / 2,
-          ),
-        ),
+  const rails = [
+    page.getByRole('button', { name: /^(Expand|Collapse) category filters$/ }),
+    page.getByRole('button', { name: /^(Expand|Collapse) background fit$/ }),
+  ]
+  for (const rail of rails) {
+    for (const fraction of [0.2, 0.5, 0.8]) {
+      const expanded = await rail.getAttribute('aria-expanded')
+      const position = await rail.evaluate(
+        (button, fraction) => ({
+          x: Math.floor(button.clientWidth * fraction),
+          y: Math.floor(button.clientHeight / 2),
+        }),
+        fraction,
       )
-    })
-    expect(hit).toBe(true)
-    const expanded = await control.getAttribute('aria-expanded')
-    await control.click()
-    const rail =
-      control === categoryRail
-        ? page.getByRole('button', { name: 'Expand category filters' })
-        : backgroundRail
-    await expect(rail).toHaveAttribute('aria-expanded', expanded === 'true' ? 'false' : 'true')
+      // Let Playwright bring each point into view after the window-scrolled list remeasures.
+      await rail.click({ position })
+      await expect(rail).toHaveAttribute('aria-expanded', expanded === 'true' ? 'false' : 'true')
+    }
   }
 })
