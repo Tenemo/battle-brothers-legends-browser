@@ -32,7 +32,7 @@ function escapeScriptText(scriptText: string): string {
 
 function createPrerenderedRootMarkup(appHtml: string): string {
   return [
-    '<div id="root"></div>',
+    '<fieldset id="root" role="presentation" disabled aria-busy="true"></fieldset>',
     `<template id="${prerenderedRootTemplateId}">${appHtml}</template>`,
     `<script data-battle-brothers-prerendered-root="true">${escapeScriptText(prerenderedRootActivationScript)}</script>`,
   ].join('')
