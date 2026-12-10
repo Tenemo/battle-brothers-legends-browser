@@ -4,17 +4,17 @@ import { getResultsList, gotoBuildPlanner, searchPerks } from './support/build-p
 test('searches imported metadata fields and shows a real empty state', async ({ page }) => {
   await gotoBuildPlanner(page)
 
-  await searchPerks(page, 'Beast Slayers')
+  await searchPerks(page, 'Axe Mastery')
   await expect(
     getResultsList(page).getByRole('button', {
-      name: 'Inspect Favoured Enemy - Beasts',
+      name: 'Inspect Axe Mastery',
     }),
   ).toBeVisible()
 
-  await searchPerks(page, 'Spider')
+  await searchPerks(page, 'weapon axe')
   await expect(
     getResultsList(page).getByRole('button', {
-      name: 'Inspect Favoured Enemy - Beasts',
+      name: 'Inspect Axe Mastery',
     }),
   ).toBeVisible()
 

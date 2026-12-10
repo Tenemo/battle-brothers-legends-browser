@@ -2,6 +2,7 @@ import { plannerVersion } from 'virtual:planner-version'
 import { joinClassNames } from '../lib/class-names'
 import { GitHubIcon, PersonIcon } from './SharedControls'
 import styles from '../App.module.scss'
+import { ProfessionPlanner } from './ProfessionPlanner'
 
 type AppHeroProps = {
   legendsModRepositoryUrl: string
@@ -39,6 +40,7 @@ export function AppHero({
       </div>
       <div className={styles.heroTopBar}>
         <div className={styles.heroTopActions}>
+          <ProfessionPlanner />
           <dl className={styles.heroMeta} aria-label="Perk catalog summary">
             <div>
               <dt>Perks</dt>

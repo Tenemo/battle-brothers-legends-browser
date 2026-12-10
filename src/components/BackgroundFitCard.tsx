@@ -278,6 +278,7 @@ export function BackgroundFitStudyResourceBadges({
 
   return (
     <span
+      role="img"
       aria-label={studyResourceBadgeDisplay.accessibleLabel}
       className={styles.backgroundFitStudyResourceBadges}
       data-testid={backgroundStudyResourceBadgesTestId}
@@ -561,24 +562,21 @@ export function BackgroundFitCard({
       className={styles.backgroundFitCard}
       data-empty={backgroundFit.matches.length === 0}
       data-selected={isSelected}
+      onClick={(event) => {
+        event.currentTarget
+          .querySelector<HTMLButtonElement>('button')
+          ?.focus({ preventScroll: true })
+        clearPerkGroupHover()
+        onSelect(backgroundFitKey)
+      }}
       data-testid="background-fit-card"
     >
-      <button
-        aria-label={`Inspect background ${backgroundFit.backgroundName}${
-          backgroundPillLabels.length > 0 ? ` (${backgroundPillLabels.join(', ')})` : ''
-        } (${veteranPerkLevelIntervalSummary})`}
-        aria-pressed={isSelected}
-        className={styles.backgroundFitAccordionTrigger}
-        onClick={() => {
-          clearPerkGroupHover()
-          onSelect(backgroundFitKey)
-        }}
-        type="button"
-      >
+      <div className={styles.backgroundFitCardContent} data-testid="background-fit-card-content">
         <div className={styles.backgroundFitCardHeader}>
           <div className={styles.backgroundFitCardHeaderMain}>
             <div className={styles.backgroundFitCardHeading}>
               <span
+                role="img"
                 aria-label={`Background fit rank ${rank + 1}`}
                 className={styles.backgroundFitRank}
                 data-testid="background-fit-rank"
@@ -594,13 +592,22 @@ export function BackgroundFitCard({
                 testId: 'background-fit-icon',
               })}
               <div className={styles.backgroundFitCardTitleRow}>
-                <h3>
-                  {renderHighlightedText({
-                    highlightClassName: sharedStyles.searchHighlight,
-                    keyPrefix: `${backgroundFitKey}-name`,
-                    query,
-                    text: backgroundFit.backgroundName,
-                  })}
+                <h3 aria-label={backgroundFit.backgroundName}>
+                  <button
+                    aria-label={`Inspect background ${backgroundFit.backgroundName}${
+                      backgroundPillLabels.length > 0 ? ` (${backgroundPillLabels.join(', ')})` : ''
+                    } (${veteranPerkLevelIntervalSummary})`}
+                    aria-pressed={isSelected}
+                    className={styles.backgroundNameButton}
+                    type="button"
+                  >
+                    {renderHighlightedText({
+                      highlightClassName: sharedStyles.searchHighlight,
+                      keyPrefix: `${backgroundFitKey}-name`,
+                      query,
+                      text: backgroundFit.backgroundName,
+                    })}
+                  </button>
                 </h3>
                 {backgroundPills.map((pill, pillIndex) => (
                   <span
@@ -639,6 +646,7 @@ export function BackgroundFitCard({
         >
           {veteranPerkLevelIntervalBadges.map((badge) => (
             <span
+              role="img"
               aria-label={`${badge.label} veteran perk interval`}
               className={styles.backgroundFitVeteranPerkBadge}
               data-testid="background-fit-veteran-perk-badge"
@@ -650,7 +658,7 @@ export function BackgroundFitCard({
             </span>
           ))}
         </span>
-      </button>
+      </div>
     </article>
   )
 }

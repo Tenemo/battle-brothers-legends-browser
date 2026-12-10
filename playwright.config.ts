@@ -1,7 +1,10 @@
 import { defineConfig, devices, type Project } from '@playwright/test'
 
-const developmentServerCommand =
-  process.platform === 'win32' ? 'pnpm.cmd run dev:test' : 'pnpm run dev:test'
+const pnpmCommand = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
+const testServerCommand =
+  process.env.PLAYWRIGHT_TEST_BUILD === 'true'
+    ? pnpmCommand + ' exec vite preview --host 127.0.0.1 --port 4173 --strictPort'
+    : pnpmCommand + ' run dev:test'
 const localBaseUrl = 'http://127.0.0.1:4173'
 const localPlaywrightBaseUrlHosts = new Set(['127.0.0.1', '::1', '[::1]', 'localhost'])
 const supportedPlaywrightBaseUrlProtocols = new Set(['http:', 'https:'])
@@ -118,7 +121,7 @@ export default defineConfig({
   ...(shouldStartDevelopmentServer
     ? {
         webServer: {
-          command: developmentServerCommand,
+          command: testServerCommand,
           port: 4173,
           reuseExistingServer: false,
           timeout: 120000,

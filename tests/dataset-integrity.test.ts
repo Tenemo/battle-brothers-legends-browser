@@ -4,6 +4,7 @@ import path from 'node:path'
 import { describe, expect, test } from 'vitest'
 import legendsBackgroundFitDatasetJson from '../src/data/legends-background-fit.json'
 import legendsPerkCatalogDatasetJson from '../src/data/legends-perk-catalog.json'
+import professions from '../src/data/legends-professions.json'
 import legendsPlannerMetadataDatasetJson from '../src/data/legends-planner-metadata.json'
 import { collectRequiredGameIconPaths } from '../scripts/legends-icon-sync.ts'
 import { getPerkGroupCount, hydrateCatalogPerks } from '../src/lib/legends-data'
@@ -21,37 +22,19 @@ const legendsPerkCatalogDataset = legendsPerkCatalogDatasetJson as LegendsPerkCa
 const legendsPlannerMetadataDataset =
   legendsPlannerMetadataDatasetJson as LegendsPlannerMetadataDataset
 
-const expectedDuplicatePerkNamesByName = new Map<string, string[]>([
-  ['Chain Lightning', ['perk.legend_chain_lightning', 'perk.legend_magic_chain_lightning']],
-  ['Stupefy', ['perk.legend_daze', 'perk.legend_magic_daze']],
-  ['Levitate', ['perk.legend_levitation', 'perk.legend_magic_levitate']],
-  ['Sleep', ['perk.legend_sleep', 'perk.legend_magic_sleep']],
-  ['Teleport', ['perk.legend_teleport', 'perk.legend_magic_teleport']],
-])
+const expectedDuplicatePerkNamesByName = new Map<string, string[]>()
 
 const expectedPerksWithoutDescriptions = new Set(['perk.battering_ram', 'perk.captain'])
 
 const expectedPerksWithoutPlacements = new Set([
+  'perk.bags_and_belts',
   'perk.battering_ram',
   'perk.captain',
   'perk.footwork',
-  'perk.legend_adaptive',
-  'perk.legend_become_berserker',
-  'perk.legend_boondock_blade',
-  'perk.legend_bribe',
-  'perk.legend_brink_of_death',
-  'perk.legend_bruiser',
-  'perk.legend_call_lightning',
-  'perk.legend_climb',
-  'perk.legend_composure',
-  'perk.legend_deathtouch',
-  'perk.legend_deflect',
-  'perk.legend_enthrall',
+  'perk.legend_channeled_power',
+  'perk.legend_conservation',
+  'perk.legend_death_touch',
   'perk.legend_escape_artist',
-  'perk.legend_forceful_swing',
-  'perk.legend_guide_steps',
-  'perk.legend_hex',
-  'perk.legend_hidden',
   'perk.legend_horse_bitting',
   'perk.legend_horse_charge',
   'perk.legend_horse_collection',
@@ -68,41 +51,13 @@ const expectedPerksWithoutPlacements = new Set([
   'perk.legend_horse_piaffe',
   'perk.legend_horse_pirouette',
   'perk.legend_horse_tempi_change',
-  'perk.legend_infectious_rage',
-  'perk.legend_ironside',
-  'perk.legend_magic_burning_hands',
-  'perk.legend_magic_chain_lightning',
-  'perk.legend_magic_circle_of_protection',
-  'perk.legend_magic_hailstone',
-  'perk.legend_magic_healing_wind',
-  'perk.legend_magic_imbue',
-  'perk.legend_magic_levitate',
-  'perk.legend_magic_soothing_wind',
-  'perk.legend_magic_teleport',
-  'perk.legend_mark_target',
-  'perk.legend_mastery_burning_hands',
-  'perk.legend_mastery_chain_lightning',
-  'perk.legend_mastery_dual_wield',
-  'perk.legend_mastery_hailstone',
-  'perk.legend_poison_immunity',
-  'perk.legend_possess_undead',
-  'perk.legend_prepare_graze',
-  'perk.legend_prepared_for_anything',
-  'perk.legend_relax',
-  'perk.legend_resurrectionist',
-  'perk.legend_sleep',
+  'perk.legend_mastery_shields',
+  'perk.legend_pacifist',
+  'perk.legend_possession',
+  'perk.legend_raise_undead',
   'perk.legend_specialist_cultist',
-  'perk.legend_specialist_shield_push',
-  'perk.legend_sprint',
-  'perk.legend_staff_block',
-  'perk.legend_strict_sermons',
-  'perk.legend_summon_catapult',
-  'perk.legend_taste_the_pain',
-  'perk.legend_teacher',
   'perk.legend_throw_sand',
-  'perk.legend_untouchable',
-  'perk.legend_vala_trance_perspective',
-  'perk.perk_legend_zombie_bite',
+  'perk.legend_zombie_bite',
   'perk.rotation',
   'perk.stalwart',
   'perk.sundering_strikes',
@@ -257,12 +212,12 @@ describe('generated dataset integrity', () => {
       (background) => background.backgroundId === 'background.executioner',
     )
 
-    expect(legendsBackgroundFitDataset.referenceVersion).toBe('19.4.23')
+    expect(legendsBackgroundFitDataset.referenceVersion).toBe('20.0.4')
     expect(executionerBackground).toMatchObject({
       backgroundName: 'Executioner',
       dailyCost: 12,
       excludedTalentAttributeNames: ['Ranged skill'],
-      hasRegularRecruitment: true,
+
       iconPath: 'ui/backgrounds/background_72.png',
     })
     expect(executionerBackground?.categories.Weapon?.perkGroupIds).toEqual([
@@ -289,7 +244,7 @@ describe('generated dataset integrity', () => {
       '• Costs 0 AP and 30 Fatigue, but Fatigue cost will increase by 50% for each subsequent use this combat. The Fatigue cost will be reduced by 50% at the start of each turn down to 30.',
     )
     expect(battleFlow.descriptionParagraphs).toContain(
-      'Passive: • Once per turn, upon killing an opponent, reduce current Fatigue by 10% of characters base maximum Fatigue (before penalties due to armor weight are applied).',
+      'Passive: • Once per turn, upon killing an opponent, reduce current Fatigue by 10% of characters base maximum Fatigue (without modifiers or armor weight).',
     )
   })
 
@@ -299,6 +254,7 @@ describe('generated dataset integrity', () => {
       'legends-background-fit.json',
       'legends-perk-catalog.json',
       'legends-planner-metadata.json',
+      'legends-professions.json',
     ])
     expect(Object.keys(legendsPerkCatalogDataset)).toEqual([
       'backgroundSourceTable',
@@ -411,8 +367,29 @@ describe('generated dataset integrity', () => {
     ).toBeGreaterThan(0)
   })
 
+  test('preserves inherited background rolls and actor-specific starting attributes', () => {
+    const variants = legendsBackgroundFitDataset.backgroundFitBackgrounds
+    const southern = variants.find((b) =>
+      b.sourceFilePath.endsWith('/executioner_southern_background.nut'),
+    )!
+    const regular = variants.find((b) => b.sourceFilePath.endsWith('/executioner_background.nut'))!
+    expect(southern.categories).toEqual(regular.categories)
+    expect(
+      southern.startingAttributeRanges.find((a) => a.attributeKey === 'Hitpoints'),
+    ).toMatchObject({
+      minimum: 57,
+      maximum: 70,
+      actorRanges: { Zombie: [72, 85], Skeleton: [47, 60] },
+    })
+    expect(
+      variants.find((b) => b.sourceFilePath.endsWith('/old_paladin_background.nut'))?.categories
+        .Weapon?.minimumPerkGroups,
+    ).toBe(9)
+  })
+
   test('only references game icons that exist in the served asset directory', () => {
     const missingIconPaths = collectRequiredGameIconPaths({
+      professionCatalog: professions,
       backgroundFitBackgrounds: legendsBackgroundFitDataset.backgroundFitBackgrounds,
       perks: legendsPerkCatalogDataset.perks,
     }).filter((iconPath) => !existsSync(path.join(process.cwd(), 'public', 'game-icons', iconPath)))

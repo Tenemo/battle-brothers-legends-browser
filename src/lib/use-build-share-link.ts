@@ -12,7 +12,10 @@ function getBuildShareUrl(buildShareSearch: string): string {
   return new URL(buildSharePath, window.location.origin).toString()
 }
 
-async function copyTextToClipboard(text: string): Promise<void> {
+export async function copyTextToClipboard(
+  text: string,
+  container: HTMLElement = document.body,
+): Promise<void> {
   if (navigator.clipboard) {
     try {
       await navigator.clipboard.writeText(text)
@@ -28,14 +31,15 @@ async function copyTextToClipboard(text: string): Promise<void> {
   textArea.style.position = 'fixed'
   textArea.style.top = '0'
   textArea.style.left = '-9999px'
-  document.body.append(textArea)
-  textArea.select()
-
-  const didCopy = document.execCommand('copy')
-  textArea.remove()
-
-  if (!didCopy) {
-    throw new Error('Clipboard copy failed.')
+  const focusedElement = document.activeElement
+  container.append(textArea)
+  try {
+    textArea.focus({ preventScroll: true })
+    textArea.select()
+    if (!document.execCommand('copy')) throw new Error('Clipboard copy failed.')
+  } finally {
+    textArea.remove()
+    if (focusedElement instanceof HTMLElement) focusedElement.focus({ preventScroll: true })
   }
 }
 

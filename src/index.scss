@@ -87,6 +87,10 @@
   }
 
   #root {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    min-inline-size: 0;
     height: 100%;
     min-height: var(--primitive-length-100vh);
     overflow: hidden;

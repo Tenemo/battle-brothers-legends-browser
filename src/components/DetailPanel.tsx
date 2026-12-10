@@ -442,7 +442,11 @@ function DetailHistoryNavigation({
   onNavigateHistory: (direction: -1 | 1) => void
 }) {
   return (
-    <div className={styles.detailHistoryNavigation} aria-label="Detail history navigation">
+    <div
+      className={styles.detailHistoryNavigation}
+      role="group"
+      aria-label="Detail history navigation"
+    >
       <button
         aria-label="Show previous detail"
         className={styles.detailHistoryButton}
@@ -531,6 +535,7 @@ function DetailCollapsibleSection({
           <span className={styles.detailCollapsibleToggleHeading}>{sectionLabel}</span>
           {count === undefined ? null : (
             <span
+              role="img"
               aria-label={countLabel ?? `${count} ${sectionLabel.toLowerCase()}`}
               className={styles.detailCollapsibleToggleCount}
               data-testid={
@@ -2437,6 +2442,35 @@ function renderBackgroundMetadataScalar(value: number | null) {
   return <span className={styles.detailMetadataValueText}>{value}</span>
 }
 
+function BackgroundStartingAttributes({
+  ranges,
+}: {
+  ranges: readonly LegendsBackgroundStartingAttributeRange[]
+}) {
+  const [actorType, setActorType] = useState('Living')
+  const actorTypes = Object.keys(ranges[0]?.actorRanges ?? {})
+  return (
+    <>
+      {actorTypes.length > 0 && (
+        <label>
+          Recruit type{' '}
+          <select value={actorType} onChange={(event) => setActorType(event.target.value)}>
+            {['Living', ...actorTypes].map((type) => (
+              <option key={type}>{type}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {renderBackgroundStartingAttributeRanges(
+        ranges.map((range) => {
+          const bounds = range.actorRanges?.[actorType]
+          return bounds ? { ...range, minimum: bounds[0], maximum: bounds[1] } : range
+        }),
+      )}
+    </>
+  )
+}
+
 function getBackgroundMetadataTraitIconPreloads(
   backgroundFit: RankedBackgroundFit,
 ): IdleImagePreload[] {
@@ -2593,7 +2627,7 @@ function BackgroundMetadataSectionContent({
         {renderBackgroundTalentAttributes(backgroundFit.excludedTalentAttributeNames)}
       </BackgroundMetadataSubsection>
       <BackgroundMetadataSubsection title="Starting attributes (level 1)">
-        {renderBackgroundStartingAttributeRanges(backgroundFit.startingAttributeRanges)}
+        <BackgroundStartingAttributes ranges={backgroundFit.startingAttributeRanges} />
       </BackgroundMetadataSubsection>
 
       {columnCampResourceModifierGroups.length > 0 ? (
@@ -2736,6 +2770,7 @@ function BackgroundFitOtherPerkGroupList({
       <div className={styles.detailOtherPerkGroupHeader}>
         <h4 className={styles.detailSubsectionHeading}>{label}</h4>
         <span
+          role="img"
           aria-label={formatNativePerkGroupCount(otherPerkGroups.length, label.toLowerCase())}
           className={styles.detailOtherPerkGroupHeaderCount}
           data-testid="detail-other-perk-group-section-count"
@@ -2795,6 +2830,7 @@ function BackgroundFitRareOtherPerkGroupList({
             {rareOtherPerkGroupsHeading}
           </span>
           <span
+            role="img"
             aria-label={formatNativePerkGroupCount(otherPerkGroups.length, 'rare')}
             className={styles.detailOtherPerkGroupHeaderCount}
             data-testid="detail-rare-other-perk-groups-count"
@@ -2947,6 +2983,7 @@ function BackgroundDetail({
             ))}
             {veteranPerkLevelIntervalBadges.map((badge) => (
               <span
+                role="img"
                 aria-label={`${badge.label} veteran perk interval`}
                 className={styles.detailBadge}
                 data-testid="detail-background-veteran-perk-badge"

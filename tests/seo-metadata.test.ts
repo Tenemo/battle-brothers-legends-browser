@@ -121,19 +121,17 @@ describe('SEO metadata', () => {
     )
   })
 
-  test('keeps duplicate-name build ids in shared SEO metadata', () => {
+  test('canonicalizes the legacy Chain Lightning variants to one current perk', () => {
     const metadata = resolveSeoMetadataForUrl(
       new URL(
         'https://battlebrothers.academy/?build=Chain+Lightning--perk.legend_chain_lightning,Chain+Lightning--perk.legend_magic_chain_lightning',
       ),
     )
 
-    expect(metadata.title).toBe('Battle Brothers Legends build: 2 perks')
-    expect(metadata.url).toBe(
-      'https://battlebrothers.academy/?build=Chain+Lightning--perk.legend_chain_lightning,Chain+Lightning--perk.legend_magic_chain_lightning',
-    )
+    expect(metadata.title).toBe('Battle Brothers Legends build: 1 perk')
+    expect(metadata.url).toBe('https://battlebrothers.academy/?build=Chain+Lightning')
     expect(metadata.image.url).toBe(
-      `https://battlebrothers.academy/social/builds/${buildShareSeoReferenceVersion}/build%3DChain%2BLightning--perk.legend_chain_lightning%2CChain%2BLightning--perk.legend_magic_chain_lightning.png`,
+      `https://battlebrothers.academy/social/builds/${buildShareSeoReferenceVersion}/build%3DChain%2BLightning.png`,
     )
   })
 

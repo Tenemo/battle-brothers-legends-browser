@@ -470,6 +470,8 @@ export function BackgroundFitPanel({
   return (
     <>
       <aside
+        id="background-rankings"
+        tabIndex={-1}
         aria-label="Background fit"
         className={styles.backgroundFitPanel}
         data-expanded={isExpanded}
@@ -555,7 +557,7 @@ export function BackgroundFitPanel({
                           backgroundFitFilterButtonRef.current?.focus()
                         }}
                         ref={backgroundFitFilterPopoverRef}
-                        role="group"
+                        role="region"
                         style={backgroundFitFilterPopoverPlacement ?? undefined}
                       >
                         <label

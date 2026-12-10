@@ -457,6 +457,8 @@ export class SquirrelSubsetParser {
 
   parsePrimaryValue(): SquirrelValue {
     this.skipIgnored()
+    // The importer only reads literal values; cloning preserves their initial contents.
+    if (this.readKeyword('clone')) return this.parseValue()
     const rawString = this.readRawString()
 
     if (rawString !== null) {

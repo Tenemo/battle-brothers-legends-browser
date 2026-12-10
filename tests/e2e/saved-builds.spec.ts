@@ -119,6 +119,36 @@ async function seedSavedBuildRecords(
   )
 }
 
+test('loads a 19.x saved build with renamed, merged, optional and removed picks', async ({
+  page,
+}) => {
+  await gotoBuildPlanner(page)
+  await seedSavedBuildRecords(page, [
+    {
+      ...createOverflowSavedBuildRecords(1)[0],
+      name: 'Legacy camp',
+      pickedPerkIds: [
+        'perk.legend_double_strike',
+        'perk.legend_entice',
+        'perk.legend_push',
+        'perk.legend_barter',
+      ],
+      optionalPerkIds: ['perk.legend_double_strike', 'perk.legend_push'],
+      referenceVersion: '19.4.23',
+    },
+  ])
+  await page.reload()
+  await expectBuildPlannerAppReady(page)
+  await page.getByRole('button', { name: 'Saved builds' }).click()
+  await expect(page.getByTestId('saved-build-card')).toContainText(
+    '2 of 3 perks available. 1 unavailable.',
+  )
+  await page.getByRole('button', { name: 'Load saved build Legacy camp' }).click()
+  await expect(getBuildPerksBar(page).getByText('Flux')).toBeVisible()
+  await expect(getBuildPerksBar(page).getByText('Manipulative')).toBeVisible()
+  await expectSearchParam(page, 'optional', 'Flux')
+})
+
 test('saves a build locally, copies its link, and loads it after a reload', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
@@ -358,7 +388,7 @@ test('keeps many saved builds scrollable inside the saved builds dialog', async 
   await expect(savedBuildsList.getByText('Overflow build 12', { exact: true })).toBeVisible()
 
   const initialListMetrics = await savedBuildsList.evaluate((listElement) => {
-    const dialogElement = listElement.closest('[role="dialog"]')
+    const dialogElement = listElement.closest('dialog')
 
     if (!(dialogElement instanceof HTMLElement)) {
       return null
@@ -473,7 +503,7 @@ test('overwrites a saved build after confirmation', async ({ page }) => {
   await page.clock.runFor(500)
   await expect(page.getByRole('status')).toHaveText('Saved build')
   await page.clock.runFor(savedBuildOperationStatusVisibleDurationMilliseconds - 500 + 1)
-  await expect(page.getByRole('status')).toHaveCount(0)
+  await expect(page.getByRole('status')).toHaveText('')
   await page.clock.resume()
 
   await closeSavedBuildsDialog(page)
@@ -557,4 +587,46 @@ test('deletes saved builds from IndexedDB storage', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Deleted build')
   await expect(page.getByTestId('saved-builds-list')).not.toContainText('Temporary clarity')
   await expect(page.getByTestId('saved-builds-list')).toContainText('No saved builds yet.')
+})
+
+test('dismisses the saved builds modal with Escape or a backdrop click and restores focus', async ({
+  page,
+}) => {
+  await gotoBuildPlannerUrl(page, '/?build=Clarity', { width: 1024, height: 768 })
+  const trigger = page.getByRole('button', { name: 'Saved builds', exact: true })
+  const dialog = page.getByRole('dialog', { name: 'Saved builds' })
+  await trigger.click()
+  await expect(dialog.getByRole('textbox', { name: 'Build name' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  const bounds = await dialog.boundingBox()
+  expect(bounds!.x).toBeGreaterThan(1)
+  await page.mouse.click(bounds!.x - 1, bounds!.y + bounds!.height / 2)
+  await expect(dialog).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  expect(new URL(page.url()).searchParams.get('build')).toBe('Clarity')
+})
+
+test('holds the load action in place when save confirmation expires during a press', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await gotoBuildPlannerUrl(page, '/?build=Clarity', { width: 390, height: 760 })
+  await page.getByRole('button', { name: 'Saved builds', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Saved builds' })
+  await dialog.getByLabel('Build name').fill('Steady')
+  await dialog.getByRole('button', { name: 'Save current', exact: true }).click()
+  await expect(dialog.getByRole('status')).toHaveText('Saved build')
+  const load = dialog.getByRole('button', { name: 'Load saved build Steady' })
+  const before = await load.boundingBox()
+  await page.mouse.move(before!.x + before!.width / 2, before!.y + before!.height - 4)
+  await page.mouse.down()
+  await page.clock.runFor(savedBuildOperationStatusVisibleDurationMilliseconds + 1)
+  await expect(dialog.getByRole('status')).toHaveText('')
+  const after = await load.boundingBox()
+  await page.mouse.up()
+  expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1)
+  await expect(dialog).toHaveCount(0)
 })

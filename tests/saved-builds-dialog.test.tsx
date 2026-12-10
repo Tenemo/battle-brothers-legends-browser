@@ -1,8 +1,30 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, test, vi } from 'vitest'
+import { beforeAll, afterAll, describe, expect, test, vi } from 'vitest'
 import { SavedBuildsDialog } from '../src/components/SavedBuildsDialog'
 import type { SavedBuildPersistenceState } from '../src/lib/saved-builds-storage'
+
+// jsdom does not implement native modal methods. Browser tests exercise the top layer and focus.
+beforeAll(() => {
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = true
+      },
+    },
+    close: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = false
+      },
+    },
+  })
+})
+afterAll(() => {
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+})
 
 const savedBuild = {
   availablePerkIds: ['perk.legend_clarity'],

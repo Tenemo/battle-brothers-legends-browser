@@ -91,38 +91,33 @@ describe('build share preview', () => {
 
   test('keeps optional perks in shared build metadata and social image urls', () => {
     const payload = createBuildSharePreviewPayloadFromSearch(
-      '?search=clarity&build=Clarity,Perfect+Focus,Peaceable&optional=Perfect+Focus,Peaceable',
+      '?search=clarity&build=Clarity,Perfect+Focus,Peaceful&optional=Perfect+Focus,Peaceful',
     )
 
     expect(payload.status).toBe('found')
     expect(payload.canonicalSearch).toBe(
-      '?build=Clarity,Perfect+Focus,Peaceable&optional=Perfect+Focus,Peaceable',
+      '?build=Clarity,Perfect+Focus,Peaceful&optional=Perfect+Focus,Peaceful',
     )
     expect(payload.imagePath).toBe(
       `/social/builds/${encodeURIComponent(
         payload.referenceVersion,
-      )}/build%3DClarity%2CPerfect%2BFocus%2CPeaceable%26optional%3DPerfect%2BFocus%2CPeaceable.png`,
+      )}/build%3DClarity%2CPerfect%2BFocus%2CPeaceful%26optional%3DPerfect%2BFocus%2CPeaceful.png`,
     )
   })
 
-  test('canonicalizes duplicate-name shared build urls without dropping either perk id', () => {
+  test('consolidates the two legacy Chain Lightning picks into their current perk', () => {
     const payload = createBuildSharePreviewPayloadFromSearch(
       '?build=Chain+Lightning--perk.legend_chain_lightning,Chain+Lightning--perk.legend_magic_chain_lightning',
     )
 
     expect(payload.status).toBe('found')
-    expect(payload.pickedPerkCount).toBe(2)
-    expect(payload.pickedPerks.map((perk) => perk.perkName)).toEqual([
-      'Chain Lightning',
-      'Chain Lightning',
-    ])
-    expect(payload.canonicalSearch).toBe(
-      '?build=Chain+Lightning--perk.legend_chain_lightning,Chain+Lightning--perk.legend_magic_chain_lightning',
-    )
+    expect(payload.pickedPerkCount).toBe(1)
+    expect(payload.pickedPerks.map((perk) => perk.perkName)).toEqual(['Chain Lightning'])
+    expect(payload.canonicalSearch).toBe('?build=Chain+Lightning')
     expect(payload.imagePath).toBe(
       `/social/builds/${encodeURIComponent(
         payload.referenceVersion,
-      )}/build%3DChain%2BLightning--perk.legend_chain_lightning%2CChain%2BLightning--perk.legend_magic_chain_lightning.png`,
+      )}/build%3DChain%2BLightning.png`,
     )
   })
 
@@ -153,7 +148,7 @@ describe('build share preview', () => {
   })
 
   test('summarizes background fits in visible background ranking order', () => {
-    const pickedPerkNames = ['Perfect Focus', 'Peaceable', 'Clarity']
+    const pickedPerkNames = ['Perfect Focus', 'Peaceful', 'Clarity']
     const payload = createBuildSharePreviewPayloadFromSearch(
       `?build=${pickedPerkNames.map((perkName) => perkName.replaceAll(' ', '+')).join(',')}`,
     )
@@ -172,7 +167,7 @@ describe('build share preview', () => {
   test('keeps fast social background previews aligned with the full optional-perk ranking', () => {
     const pickedPerkNames = [
       'Pathfinder',
-      'Lookout',
+      'Student',
       'Keen Eyesight',
       'Dodge',
       'Relentless',
@@ -187,7 +182,7 @@ describe('build share preview', () => {
       'Perfect Fit',
       'Brawny',
       'Muscularity',
-      'Mind over Body',
+      'Mind Over Body',
     ]
     const optionalPerkNames = [
       'Ballistics',
@@ -195,7 +190,7 @@ describe('build share preview', () => {
       'Perfect Fit',
       'Brawny',
       'Muscularity',
-      'Mind over Body',
+      'Mind Over Body',
     ]
     const payload = createBuildSharePreviewPayloadFromSearch(
       `?build=${encodeBuildParam(pickedPerkNames)}&optional=${encodeBuildParam(optionalPerkNames)}`,

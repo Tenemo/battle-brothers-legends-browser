@@ -15,18 +15,24 @@ export function useModalBackgroundInert(backdropRef: RefObject<HTMLElement | nul
       return
     }
 
-    const backgroundElementStates: ModalBackgroundElementState[] = Array.from(
-      containerElement.children,
-    )
-      .filter(
-        (element): element is HTMLElement =>
-          element instanceof HTMLElement && element !== backdropElement,
-      )
-      .map((element) => ({
-        ariaHidden: element.getAttribute('aria-hidden'),
-        element,
-        hadInert: element.hasAttribute('inert'),
-      }))
+    const backgroundElementStates: ModalBackgroundElementState[] = []
+    let activeBranch: HTMLElement = backdropElement
+    while (activeBranch.parentElement && activeBranch !== document.body) {
+      for (const sibling of activeBranch.parentElement.children) {
+        if (
+          sibling instanceof HTMLElement &&
+          sibling !== activeBranch &&
+          !sibling.matches('script,style,template,link')
+        ) {
+          backgroundElementStates.push({
+            element: sibling,
+            ariaHidden: sibling.getAttribute('aria-hidden'),
+            hadInert: sibling.hasAttribute('inert'),
+          })
+        }
+      }
+      activeBranch = activeBranch.parentElement
+    }
 
     for (const { element } of backgroundElementStates) {
       element.setAttribute('aria-hidden', 'true')

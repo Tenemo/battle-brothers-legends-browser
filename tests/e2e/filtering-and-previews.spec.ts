@@ -71,13 +71,13 @@ test('switches active categories and scoped perk groups, then clears everything 
   await selectPerkGroup(page, 'Calm')
   await expect(page.getByText(/Filtered to /i)).toHaveCount(0)
 
-  await enableCategory(page, 'Enemy')
+  await enableCategory(page, 'Weapon')
   await expect(page.getByRole('button', { name: 'Enable category Traits' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Disable category Enemy' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Disable category Weapon' })).toBeVisible()
   await expect(getSidebarPerkGroupButton(page, 'Calm')).toHaveCount(0)
   await expect(
     getResultsList(page).getByRole('button', {
-      name: 'Inspect Favoured Enemy - Beasts',
+      name: 'Inspect Axe Mastery',
     }),
   ).toBeVisible()
 
@@ -160,18 +160,18 @@ test('leaves no category selected when deselecting a scoped perk group from an e
 }) => {
   await gotoBuildPlanner(page)
 
-  await expandCategory(page, 'Enemy')
-  await selectPerkGroup(page, 'Beasts')
+  await expandCategory(page, 'Weapon')
+  await selectPerkGroup(page, 'Axe')
 
-  await expect(page.getByRole('button', { name: 'Disable category Enemy' })).toBeVisible()
-  await expect(getSidebarPerkGroupButton(page, 'Beasts')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Disable category Weapon' })).toBeVisible()
+  await expect(getSidebarPerkGroupButton(page, 'Axe')).toHaveAttribute('aria-pressed', 'true')
   await expect(
-    getResultsList(page).getByRole('button', { name: 'Inspect Favoured Enemy - Beasts' }),
+    getResultsList(page).getByRole('button', { name: 'Inspect Axe Mastery' }),
   ).toBeVisible()
 
-  await selectPerkGroup(page, 'Beasts')
+  await selectPerkGroup(page, 'Axe')
 
-  await expect(page.getByRole('button', { name: 'Enable category Enemy' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Enable category Weapon' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Show all categories' })).toHaveAttribute(
     'aria-pressed',
     'false',
@@ -180,10 +180,10 @@ test('leaves no category selected when deselecting a scoped perk group from an e
     'aria-pressed',
     'false',
   )
-  await expect(getSidebarPerkGroupButton(page, 'Beasts')).toHaveAttribute('aria-pressed', 'false')
+  await expect(getSidebarPerkGroupButton(page, 'Axe')).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByText('No perks found')).toBeVisible()
   await expect.poll(() => new URL(page.url()).searchParams.get('category')).toBe('none')
-  await expect.poll(() => new URL(page.url()).searchParams.get('group-enemy')).toBeNull()
+  await expect.poll(() => new URL(page.url()).searchParams.get('group-weapon')).toBeNull()
 })
 
 test('resets the perk result scroll when category filters change', async ({ page }) => {
@@ -234,12 +234,12 @@ test('separates origin and ancient scroll perk search filters', async ({ page })
     .poll(() => new URL(page.url()).searchParams.get('ancient-scroll-perk-groups'))
     .toBeNull()
 
-  await searchPerks(page, 'Ammunition Binding')
+  await searchPerks(page, 'Coordinated Volleys')
 
-  await expect(resultsList.getByRole('button', { name: 'Inspect Ammunition Binding' })).toHaveCount(
-    0,
-  )
-  await expect(page.getByText('No perks found')).toBeVisible()
+  await expect(
+    resultsList.getByRole('button', { name: 'Inspect Coordinated Volleys' }),
+  ).toHaveCount(0)
+  await expect(resultsList.getByRole('button', { name: 'Inspect Push Forward' })).toBeVisible()
 
   await searchPerks(page, 'Magic Missile Focus')
 
@@ -390,10 +390,10 @@ test('separates origin and ancient scroll perk search filters', async ({ page })
     'currentColor',
   )
 
-  await searchPerks(page, 'Ammunition Binding')
+  await searchPerks(page, 'Coordinated Volleys')
 
   const ammunitionBindingResultRow = resultsList
-    .getByRole('button', { name: 'Inspect Ammunition Binding' })
+    .getByRole('button', { name: 'Inspect Coordinated Volleys' })
     .locator('xpath=ancestor::*[@data-testid="perk-row"][1]')
 
   await expect(ammunitionBindingResultRow).toBeVisible()
@@ -526,7 +526,10 @@ test('reorders categories and perk groups around the active perk search query an
     .getByTestId('category-sidebar')
     .getByRole('button', { name: /^Enable category /u })
 
-  await expect(categoryButtons.first()).toHaveAttribute('aria-label', 'Enable category Other')
+  await expect(categoryButtons.first()).toHaveAttribute(
+    'aria-label',
+    'Enable category Other 17 perks',
+  )
 
   await expandCategory(page, 'Other')
   await expect(page.getByLabel('Search perks')).toHaveValue('Shady')
@@ -539,7 +542,10 @@ test('reorders categories and perk groups around the active perk search query an
     .getByTestId('category-sidebar')
     .getByRole('button', { name: /^Select perk group /u })
 
-  await expect(perkGroupButtons.first()).toHaveAttribute('aria-label', 'Select perk group Shady')
+  await expect(perkGroupButtons.first()).toHaveAttribute(
+    'aria-label',
+    'Select perk group Shady 3 perks',
+  )
   await expect(
     page.getByTestId('category-sidebar').locator('[data-search-highlight="true"]'),
   ).toContainText(['Shady'])
@@ -595,7 +601,7 @@ test('keeps category hover and disclosure styling separate from perk group highl
 
   const magicCategoryButton = page.getByRole('button', { name: 'Enable category Magic' })
   const magicDisclosureButton = page.getByRole('button', { name: 'Collapse category Magic' })
-  const alchemyGroupButton = getSidebarPerkGroupButton(page, 'Alchemy')
+  const druidGroupButton = getSidebarPerkGroupButton(page, 'Druidic Arts')
   const deadeyeGroupButton = getSidebarPerkGroupButton(page, 'Deadeye')
   const disclosureBaseStyles = await magicDisclosureButton.evaluate((button) => {
     const computedStyle = window.getComputedStyle(button)
@@ -613,7 +619,7 @@ test('keeps category hover and disclosure styling separate from perk group highl
   await magicCategoryButton.hover()
 
   await expect(magicCategoryButton).toHaveAttribute('data-highlighted', 'true')
-  await expect(alchemyGroupButton).toHaveAttribute('data-highlighted', 'false')
+  await expect(druidGroupButton).toHaveAttribute('data-highlighted', 'false')
   await expect(deadeyeGroupButton).toHaveAttribute('data-highlighted', 'false')
 
   await magicDisclosureButton.hover()
@@ -634,9 +640,9 @@ test('keeps category hover and disclosure styling separate from perk group highl
     .toBe(true)
   await expect(magicCategoryButton).toHaveAttribute('data-highlighted', 'false')
 
-  await alchemyGroupButton.hover()
+  await druidGroupButton.hover()
 
-  await expect(alchemyGroupButton).toHaveAttribute('data-highlighted', 'true')
+  await expect(druidGroupButton).toHaveAttribute('data-highlighted', 'true')
   await expect(deadeyeGroupButton).toHaveAttribute('data-highlighted', 'false')
   await expect(magicCategoryButton).toHaveAttribute('data-highlighted', 'true')
 })
@@ -752,7 +758,7 @@ test('shows every matching perk group placement in the result list', async ({ pa
   await searchPerks(page, 'ranger')
 
   const poisonMasteryResultRow = getResultsList(page)
-    .getByRole('button', { name: 'Inspect Poison Mastery' })
+    .getByRole('button', { name: 'Inspect Poisoner' })
     .locator('xpath=ancestor::*[@data-testid="perk-row"][1]')
   const placementChips = poisonMasteryResultRow.getByTestId('perk-placement-chip')
 

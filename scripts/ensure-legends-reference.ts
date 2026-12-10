@@ -380,7 +380,12 @@ export async function ensureLatestLegendsReference({
       releaseDescriptor,
     })
   } catch (error) {
-    if (cachedReferenceMetadata && (await pathExists(expectedReferenceRootDirectoryPath))) {
+    if (
+      cachedReferenceMetadata &&
+      (!requestedTagName || requestedTagName === cachedReferenceMetadata.tagName) &&
+      (await pathExists(expectedReferenceRootDirectoryPath)) &&
+      (await pathExists(expectedScriptsDirectoryPath))
+    ) {
       return {
         ...cachedReferenceMetadata,
         cacheFallbackReason: error instanceof Error ? error.message : String(error),

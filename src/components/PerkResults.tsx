@@ -496,7 +496,15 @@ export function PerkResults({
     }
   }, [isPerkFilterMenuOpen])
 
+  const previousResults = useRef({ perkResultListScrollResetKey, visiblePerkResultSetKey })
   useEffect(() => {
+    const previous = previousResults.current
+    if (
+      previous.perkResultListScrollResetKey === perkResultListScrollResetKey &&
+      previous.visiblePerkResultSetKey === visiblePerkResultSetKey
+    )
+      return
+    previousResults.current = { perkResultListScrollResetKey, visiblePerkResultSetKey }
     const resultsList = resultsListRef.current
 
     resultsListVirtuosoRef.current?.scrollTo({

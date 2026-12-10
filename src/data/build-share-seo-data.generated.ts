@@ -11,44 +11,16 @@ type BuildShareSeoData = {
 export const buildShareSeoData = {
   perks: [
     {
-      id: 'perk.legend_adaptive',
-      perkName: 'Adaptive',
-    },
-    {
       id: 'perk.adrenaline',
       perkName: 'Adrenaline',
-    },
-    {
-      id: 'perk.legend_albedo',
-      perkName: 'Albedo',
-    },
-    {
-      id: 'perk.legend_alcohol_brewing',
-      perkName: 'Alcohol Brewing',
     },
     {
       id: 'perk.legend_alert',
       perkName: 'Alert',
     },
     {
-      id: 'perk.legend_spawn_skeleton_med',
-      perkName: 'Align Joints',
-    },
-    {
       id: 'perk.legend_ambidextrous',
       perkName: 'Ambidextrous',
-    },
-    {
-      id: 'perk.legend_ammo_binding',
-      perkName: 'Ammunition Binding',
-    },
-    {
-      id: 'perk.legend_ammo_bundles',
-      perkName: 'Ammunition Bundles',
-    },
-    {
-      id: 'perk.legend_inventor_anatomy',
-      perkName: 'Anatomical Studies',
     },
     {
       id: 'perk.legend_anchor',
@@ -57,10 +29,6 @@ export const buildShareSeoData = {
     {
       id: 'perk.anticipation',
       perkName: 'Anticipation',
-    },
-    {
-      id: 'perk.legend_spawn_skeleton_low',
-      perkName: 'Arrange Bones',
     },
     {
       id: 'perk.legend_assassinate',
@@ -96,7 +64,7 @@ export const buildShareSeoData = {
     },
     {
       id: 'perk.bags_and_belts',
-      perkName: 'Bags And Belts',
+      perkName: 'Bags and Belts',
     },
     {
       id: 'perk.legend_balance',
@@ -105,10 +73,6 @@ export const buildShareSeoData = {
     {
       id: 'perk.legend_ballistics',
       perkName: 'Ballistics',
-    },
-    {
-      id: 'perk.legend_mastery_bandage',
-      perkName: 'Bandage Mastery',
     },
     {
       id: 'perk.legend_barrage',
@@ -133,18 +97,6 @@ export const buildShareSeoData = {
     {
       id: 'perk.legend_battleheart',
       perkName: 'Battleheart',
-    },
-    {
-      id: 'perk.legend_bearform',
-      perkName: 'Bear Form',
-    },
-    {
-      id: 'perk.legend_summon_bear',
-      perkName: 'Bear Taming',
-    },
-    {
-      id: 'perk.legend_become_berserker',
-      perkName: 'Become Berserker',
     },
     {
       id: 'perk.berserk',
@@ -183,14 +135,6 @@ export const buildShareSeoData = {
       perkName: 'Bone Breaker',
     },
     {
-      id: 'perk.legend_boondock_blade',
-      perkName: 'Boondock Blade',
-    },
-    {
-      id: 'perk.legend_specialist_shield_skill',
-      perkName: 'Born With a Board',
-    },
-    {
       id: 'perk.mastery.bow',
       perkName: 'Bow Mastery',
     },
@@ -199,44 +143,20 @@ export const buildShareSeoData = {
       perkName: 'Brawny',
     },
     {
-      id: 'perk.legend_bribe',
-      perkName: 'Bribe',
-    },
-    {
-      id: 'perk.legend_brink_of_death',
-      perkName: 'Brink of Death',
-    },
-    {
       id: 'perk.legend_specialist_club',
       perkName: "Browbeater's Bludgeon",
-    },
-    {
-      id: 'perk.legend_bruiser',
-      perkName: 'Bruiser',
     },
     {
       id: 'perk.bullseye',
       perkName: 'Bullseye',
     },
     {
-      id: 'perk.legend_magic_burning_hands',
-      perkName: 'Burning Hands',
-    },
-    {
       id: 'perk.legend_specialist_butcher',
       perkName: 'Butchers Fillet',
     },
     {
-      id: 'perk.legend_call_lightning',
-      perkName: 'Call Lightning',
-    },
-    {
-      id: 'perk.legend_hidden',
-      perkName: 'Camouflage',
-    },
-    {
-      id: 'perk.legend_camp_cook',
-      perkName: 'Camp Cooking',
+      id: 'perk.legend_cacophony',
+      perkName: 'Cacophony',
     },
     {
       id: 'perk.captain',
@@ -251,28 +171,16 @@ export const buildShareSeoData = {
       perkName: 'Chain Lightning',
     },
     {
-      id: 'perk.legend_magic_chain_lightning',
-      perkName: 'Chain Lightning',
-    },
-    {
       id: 'perk.legend_channeled_power',
       perkName: 'Channeled Power',
     },
     {
-      id: 'perk.legend_vala_chanting_mastery',
+      id: 'perk.legend_vala_chant_mastery',
       perkName: 'Chanting Mastery',
     },
     {
       id: 'perk.legend_cheer_on',
-      perkName: 'Cheer On',
-    },
-    {
-      id: 'perk.legend_magic_circle_of_protection',
-      perkName: 'Circle of Protection',
-    },
-    {
-      id: 'perk.legend_citrinitas',
-      perkName: 'Citrinitas (Trance)',
+      perkName: 'Cheer on',
     },
     {
       id: 'perk.legend_clarity',
@@ -283,10 +191,6 @@ export const buildShareSeoData = {
       perkName: 'Cleaver Mastery',
     },
     {
-      id: 'perk.legend_climb',
-      perkName: 'Climb',
-    },
-    {
       id: 'perk.legend_horse_collection',
       perkName: 'Collection',
     },
@@ -295,20 +199,8 @@ export const buildShareSeoData = {
       perkName: 'Colossus',
     },
     {
-      id: 'perk.legend_composure',
-      perkName: 'Composure',
-    },
-    {
       id: 'perk.legend_conservation',
       perkName: 'Conservation',
-    },
-    {
-      id: 'perk.legend_control_instincts',
-      perkName: 'Control Instincts',
-    },
-    {
-      id: 'perk.legend_barter_convincing',
-      perkName: 'Convincing Proposals',
     },
     {
       id: 'perk.legend_coordinated_volleys',
@@ -331,10 +223,6 @@ export const buildShareSeoData = {
       perkName: 'Dagger Mastery',
     },
     {
-      id: 'perk.legend_danger_pay',
-      perkName: 'Danger Pay',
-    },
-    {
       id: 'perk.legend_darkflight',
       perkName: 'Darkflight',
     },
@@ -343,24 +231,16 @@ export const buildShareSeoData = {
       perkName: 'Death from Above',
     },
     {
-      id: 'perk.legend_deathtouch',
+      id: 'perk.legend_death_touch',
       perkName: 'Death Touch',
     },
     {
-      id: 'perk.legend_debilitate',
-      perkName: 'Debilitate',
-    },
-    {
-      id: 'perk.legend_specialist_cult_hood',
+      id: 'perk.legend_dedication',
       perkName: 'Dedication',
     },
     {
-      id: 'perk.legend_deflect',
-      perkName: 'Deflect',
-    },
-    {
-      id: 'perk.legend_mastery_hailstone',
-      perkName: 'Dense Ice',
+      id: 'perk.legend_deflection',
+      perkName: 'Deflection',
     },
     {
       id: 'perk.legend_horse_desensitization',
@@ -375,48 +255,24 @@ export const buildShareSeoData = {
       perkName: 'Disharmony (Chant)',
     },
     {
-      id: 'perk.legend_distant_visions',
-      perkName: 'Distant Visions',
-    },
-    {
       id: 'perk.dodge',
       perkName: 'Dodge',
     },
     {
-      id: 'perk.legend_dogbreeder',
-      perkName: 'Dog Breeder',
-    },
-    {
-      id: 'perk.legend_doghandling',
+      id: 'perk.legend_dog_handling',
       perkName: 'Dog Handling',
     },
     {
-      id: 'perk.legend_dogmaster',
-      perkName: 'Dog Master',
-    },
-    {
-      id: 'perk.legend_dogwhisperer',
+      id: 'perk.legend_dog_whisperer',
       perkName: 'Dog Whisperer',
     },
     {
-      id: 'perk.legend_mastery_dual_wield',
-      perkName: 'Dual Wield Mastery',
+      id: 'perk.legend_draining_touch',
+      perkName: 'Draining Touch',
     },
     {
       id: 'perk.duelist',
       perkName: 'Duelist',
-    },
-    {
-      id: 'perk.legend_efficient_packing',
-      perkName: 'Efficient Packing',
-    },
-    {
-      id: 'perk.legend_enthrall',
-      perkName: 'Enthrall',
-    },
-    {
-      id: 'perk.legend_entice',
-      perkName: 'Entice',
     },
     {
       id: 'perk.legend_specialist_musician',
@@ -431,19 +287,11 @@ export const buildShareSeoData = {
       perkName: 'Evasion',
     },
     {
-      id: 'perk.legend_prepare_graze',
-      perkName: 'Evisceration',
-    },
-    {
-      id: 'perk.legend_prepare_bleed',
-      perkName: 'Exsanguination',
-    },
-    {
       id: 'perk.legend_extended_aura',
       perkName: 'Extended Aura',
     },
     {
-      id: 'perk.legend_spawn_zombie_med',
+      id: 'perk.legend_fashion_body',
       perkName: 'Fashion Body',
     },
     {
@@ -455,52 +303,12 @@ export const buildShareSeoData = {
       perkName: 'Fast Adaption',
     },
     {
-      id: 'perk.legend_favoured_enemy_beast',
-      perkName: 'Favoured Enemy - Beasts',
-    },
-    {
-      id: 'perk.legend_favoured_enemy_civilization',
-      perkName: 'Favoured Enemy - Civilization',
-    },
-    {
-      id: 'perk.legend_favoured_enemy_greenskin',
-      perkName: 'Favoured Enemy - Greenskin',
-    },
-    {
-      id: 'perk.legend_favoured_enemy_occult',
-      perkName: 'Favoured Enemy - Occult',
-    },
-    {
-      id: 'perk.legend_favoured_enemy_outlaw',
-      perkName: 'Favoured Enemy - Outlaw',
-    },
-    {
-      id: 'perk.legend_favoured_enemy_swordmaster',
-      perkName: 'Favoured Enemy - Sword Master',
-    },
-    {
-      id: 'perk.legend_favoured_enemy_undead',
-      perkName: 'Favoured Enemy - Undead',
-    },
-    {
       id: 'perk.fearsome',
       perkName: 'Fearsome',
     },
     {
       id: 'perk.legend_feint',
       perkName: 'Feint',
-    },
-    {
-      id: 'perk.legend_field_repairs',
-      perkName: 'Field Repairs',
-    },
-    {
-      id: 'perk.legend_field_treats',
-      perkName: 'Field Treats',
-    },
-    {
-      id: 'perk.legend_field_triage',
-      perkName: 'Field Triage',
     },
     {
       id: 'perk.legend_firefield',
@@ -515,7 +323,7 @@ export const buildShareSeoData = {
       perkName: 'Flail Mastery',
     },
     {
-      id: 'perk.legend_double_strike',
+      id: 'perk.legend_flux',
       perkName: 'Flux',
     },
     {
@@ -525,10 +333,6 @@ export const buildShareSeoData = {
     {
       id: 'perk.footwork',
       perkName: 'Footwork',
-    },
-    {
-      id: 'perk.legend_forceful_swing',
-      perkName: 'Forceful Swing',
     },
     {
       id: 'perk.fortified_mind',
@@ -543,10 +347,6 @@ export const buildShareSeoData = {
       perkName: 'Fury (Chant)',
     },
     {
-      id: 'perk.legend_gatherer',
-      perkName: 'Gatherer',
-    },
-    {
       id: 'perk.gifted',
       perkName: 'Gifted',
     },
@@ -559,20 +359,8 @@ export const buildShareSeoData = {
       perkName: 'Gravesman',
     },
     {
-      id: 'perk.legend_barter_greed',
-      perkName: 'Greed',
-    },
-    {
       id: 'perk.legend_gruesome_feast',
       perkName: 'Gruesome Feast',
-    },
-    {
-      id: 'perk.legend_guide_steps',
-      perkName: 'Guide Steps',
-    },
-    {
-      id: 'perk.legend_magic_hailstone',
-      perkName: 'Hailstone',
     },
     {
       id: 'perk.legend_hair_splitter',
@@ -581,6 +369,10 @@ export const buildShareSeoData = {
     {
       id: 'perk.mastery.hammer',
       perkName: 'Hammer Mastery',
+    },
+    {
+      id: 'perk.legend_hammer_the_gap',
+      perkName: 'Hammer the Gap',
     },
     {
       id: 'perk.legend_specialist_reaper',
@@ -599,10 +391,6 @@ export const buildShareSeoData = {
       perkName: 'Head Hunter',
     },
     {
-      id: 'perk.legend_magic_healing_wind',
-      perkName: 'Healing Wind',
-    },
-    {
       id: 'perk.legend_heightened_reflexes',
       perkName: 'Heightened Reflexes',
     },
@@ -611,24 +399,8 @@ export const buildShareSeoData = {
       perkName: 'Heightened Senses (Chant)',
     },
     {
-      id: 'perk.legend_helpful',
-      perkName: 'Helpful',
-    },
-    {
-      id: 'perk.legend_herbcraft',
-      perkName: 'Herbcraft',
-    },
-    {
-      id: 'perk.legend_hex',
-      perkName: 'Hex',
-    },
-    {
       id: 'perk.legend_himshaw',
       perkName: 'Himshaw',
-    },
-    {
-      id: 'perk.legend_hippology',
-      perkName: 'Hippology',
     },
     {
       id: 'perk.hold_out',
@@ -636,23 +408,15 @@ export const buildShareSeoData = {
     },
     {
       id: 'perk.legend_hold_the_line',
-      perkName: 'Hold the line',
+      perkName: 'Hold the Line',
     },
     {
-      id: 'perk.legend_holyflame',
+      id: 'perk.legend_holy_flame',
       perkName: 'Holy Flame',
-    },
-    {
-      id: 'perk.legend_horrify',
-      perkName: 'Horrify',
     },
     {
       id: 'perk.legend_horse_movement',
       perkName: 'Horse Movement',
-    },
-    {
-      id: 'perk.legend_magic_imbue',
-      perkName: 'Imbue',
     },
     {
       id: 'perk.legend_immovable_object',
@@ -671,19 +435,11 @@ export const buildShareSeoData = {
       perkName: 'Incoming!',
     },
     {
-      id: 'perk.legend_vala_trance_perspective',
-      perkName: 'Incorporeal Perspective (Trance)',
-    },
-    {
       id: 'perk.indomitable',
       perkName: 'Indomitable',
     },
     {
-      id: 'perk.legend_infectious_rage',
-      perkName: 'Infectious Rage',
-    },
-    {
-      id: 'perk.legend_insects',
+      id: 'perk.legend_insect_swarm',
       perkName: 'Insect Swarm',
     },
     {
@@ -695,19 +451,11 @@ export const buildShareSeoData = {
       perkName: 'Inspiring Presence',
     },
     {
-      id: 'perk.legend_mastery_burning_hands',
-      perkName: 'Intense Flames',
-    },
-    {
-      id: 'perk.legend_scroll_ingredients',
-      perkName: 'Interpretation',
-    },
-    {
       id: 'perk.legend_specialist_inventor',
       perkName: "Inventor's Armaments",
     },
     {
-      id: 'perk.legend_ironside',
+      id: 'perk.underdog',
       perkName: 'Ironside',
     },
     {
@@ -739,11 +487,7 @@ export const buildShareSeoData = {
       perkName: 'Leg Control',
     },
     {
-      id: 'perk.legend_levitation',
-      perkName: 'Levitate',
-    },
-    {
-      id: 'perk.legend_magic_levitate',
+      id: 'perk.legend_levitate',
       perkName: 'Levitate',
     },
     {
@@ -767,10 +511,6 @@ export const buildShareSeoData = {
       perkName: 'Longeing',
     },
     {
-      id: 'perk.legend_lookout',
-      perkName: 'Lookout',
-    },
-    {
       id: 'perk.legend_lurker',
       perkName: 'Lurker',
     },
@@ -787,11 +527,11 @@ export const buildShareSeoData = {
       perkName: 'Magic Missile Focus',
     },
     {
-      id: 'perk.legend_magic_missile_mastery',
+      id: 'perk.legend_mastery_magic_missile',
       perkName: 'Magic Missile Mastery',
     },
     {
-      id: 'perk.legend_mastery_staves',
+      id: 'perk.legend_mastery_magic_staff',
       perkName: 'Magic Staff Mastery',
     },
     {
@@ -799,32 +539,12 @@ export const buildShareSeoData = {
       perkName: 'Malevolent Spirits (Trance)',
     },
     {
+      id: 'perk.legend_manipulative',
+      perkName: 'Manipulative',
+    },
+    {
       id: 'perk.legend_specialist_raider',
       perkName: "Marauder's Edge",
-    },
-    {
-      id: 'perk.legend_mark_target',
-      perkName: 'Mark Target',
-    },
-    {
-      id: 'perk.legend_master_anger',
-      perkName: 'Master Anger',
-    },
-    {
-      id: 'perk.legend_master_trainer',
-      perkName: 'Master Trainer',
-    },
-    {
-      id: 'perk.legend_meal_preperation',
-      perkName: 'Meal Preparation',
-    },
-    {
-      id: 'perk.legend_med_ingredients',
-      perkName: 'Medicine Ingredients',
-    },
-    {
-      id: 'perk.legend_med_packages',
-      perkName: 'Medicine Packages',
     },
     {
       id: 'perk.legend_meistersanger',
@@ -840,7 +560,7 @@ export const buildShareSeoData = {
     },
     {
       id: 'perk.legend_mind_over_body',
-      perkName: 'Mind over Body',
+      perkName: 'Mind Over Body',
     },
     {
       id: 'perk.legend_specialist_miner',
@@ -851,7 +571,7 @@ export const buildShareSeoData = {
       perkName: 'Minnes\u00e4nger',
     },
     {
-      id: 'perk.legend_spawn_zombie_low',
+      id: 'perk.legend_mold_carrion',
       perkName: 'Mold Carrion',
     },
     {
@@ -867,16 +587,16 @@ export const buildShareSeoData = {
       perkName: 'Music Mastery',
     },
     {
+      id: 'perk.legend_near_death_experience',
+      perkName: 'Near Death Experience',
+    },
+    {
       id: 'perk.legend_net_casting',
       perkName: 'Net Casting',
     },
     {
       id: 'perk.legend_mastery_nets',
       perkName: 'Net Mastery',
-    },
-    {
-      id: 'perk.legend_net_repair',
-      perkName: 'Net Repair',
     },
     {
       id: 'perk.legend_night_raider',
@@ -887,24 +607,12 @@ export const buildShareSeoData = {
       perkName: 'Nightvision',
     },
     {
-      id: 'perk.legend_nigredo',
-      perkName: 'Nigredo',
-    },
-    {
       id: 'perk.nimble',
       perkName: 'Nimble',
     },
     {
       id: 'perk.nine_lives',
       perkName: 'Nine Lives',
-    },
-    {
-      id: 'perk.legend_ubernimble',
-      perkName: 'Nudist',
-    },
-    {
-      id: 'perk.legend_off_book_deal',
-      perkName: 'Off-Book Deal',
     },
     {
       id: 'perk.legend_onslaught',
@@ -915,10 +623,6 @@ export const buildShareSeoData = {
       perkName: 'Opportunist',
     },
     {
-      id: 'perk.legend_ore_hunter',
-      perkName: 'Ore Hunter',
-    },
-    {
       id: 'perk.overwhelm',
       perkName: 'Overwhelm',
     },
@@ -927,8 +631,12 @@ export const buildShareSeoData = {
       perkName: 'Pacifist',
     },
     {
-      id: 'perk.legend_packleader',
+      id: 'perk.legend_pack_leader',
       perkName: 'Pack Leader',
+    },
+    {
+      id: 'perk.legend_paralyze',
+      perkName: 'Paralyze',
     },
     {
       id: 'perk.legend_horse_parthian_shot',
@@ -943,15 +651,15 @@ export const buildShareSeoData = {
       perkName: 'Pathfinder',
     },
     {
-      id: 'perk.legend_barter_paymaster',
-      perkName: 'Paymaster',
+      id: 'perk.legend_patient_hunter',
+      perkName: 'Patient Hunter',
     },
     {
       id: 'perk.legend_peaceful',
-      perkName: 'Peaceable',
+      perkName: 'Peaceful',
     },
     {
-      id: 'perk.legend_specialist_cult_armor',
+      id: 'perk.legend_penance',
       perkName: 'Penance',
     },
     {
@@ -979,39 +687,23 @@ export const buildShareSeoData = {
       perkName: 'Point Blank',
     },
     {
-      id: 'perk.legend_poison_immunity',
-      perkName: 'Poison Immunity',
-    },
-    {
-      id: 'perk.legend_mastery_poison',
-      perkName: 'Poison Mastery',
-    },
-    {
-      id: 'perk.legend_mastery_chain_lightning',
-      perkName: 'Polarized',
+      id: 'perk.legend_poisoner',
+      perkName: 'Poisoner',
     },
     {
       id: 'perk.mastery.polearm',
       perkName: 'Polearm Mastery',
     },
     {
-      id: 'perk.legend_possess_undead',
-      perkName: 'Possess Undead',
-    },
-    {
       id: 'perk.legend_possession',
       perkName: 'Possession',
-    },
-    {
-      id: 'perk.legend_potion_brewer',
-      perkName: 'Potion Brewer',
     },
     {
       id: 'perk.legend_prayer_of_faith',
       perkName: 'Prayer of Faith',
     },
     {
-      id: 'perk.legend_prayer_of_life',
+      id: 'perk.legend_prayer_of_hope',
       perkName: 'Prayer of Hope',
     },
     {
@@ -1019,15 +711,11 @@ export const buildShareSeoData = {
       perkName: 'Premonition',
     },
     {
-      id: 'perk.legend_prepared_for_anything',
-      perkName: 'Prepare For Anything',
-    },
-    {
       id: 'perk.legend_prepared',
       perkName: 'Prepared',
     },
     {
-      id: 'perk.legend_specialist_knife_prisoner',
+      id: 'perk.legend_specialist_prisoner',
       perkName: 'Prisoners Rush',
     },
     {
@@ -1035,64 +723,40 @@ export const buildShareSeoData = {
       perkName: 'Promised Potential',
     },
     {
-      id: 'perk.legend_magic_psybeam',
-      perkName: 'Psybeam',
-    },
-    {
-      id: 'perk.legend_kick',
+      id: 'perk.legend_pugilist',
       perkName: 'Pugilist',
     },
     {
       id: 'perk.legend_pummel_into_submission',
-      perkName: 'Pummel into Submission',
+      perkName: 'Pummel Into Submission',
     },
     {
       id: 'perk.legend_push_forward',
       perkName: 'Push Forward',
     },
     {
-      id: 'perk.legend_specialist_shield_push',
-      perkName: 'Push it',
-    },
-    {
       id: 'perk.legend_push_the_advantage',
-      perkName: 'Push The Advantage',
-    },
-    {
-      id: 'perk.legend_quartermaster',
-      perkName: 'Quartermaster',
+      perkName: 'Push the Advantage',
     },
     {
       id: 'perk.quick_hands',
       perkName: 'Quick Hands',
     },
     {
-      id: 'perk.legend_quick_step',
-      perkName: 'Quick Step',
-    },
-    {
       id: 'perk.legend_raise_undead',
-      perkName: 'Raise the Dead',
+      perkName: 'Raise Undead',
     },
     {
       id: 'perk.rally_the_troops',
-      perkName: 'Rally The Troops',
+      perkName: 'Rally the Troops',
     },
     {
       id: 'perk.reach_advantage',
       perkName: 'Reach Advantage',
     },
     {
-      id: 'perk.legend_read_omens_trance',
-      perkName: 'Read Omens (Trance)',
-    },
-    {
       id: 'perk.legend_rebound',
       perkName: 'Rebound',
-    },
-    {
-      id: 'perk.legend_spawn_skeleton_high',
-      perkName: 'Rebuild Skeleton',
     },
     {
       id: 'perk.legend_reclamation',
@@ -1107,28 +771,16 @@ export const buildShareSeoData = {
       perkName: 'Recuperation',
     },
     {
-      id: 'perk.legend_relax',
-      perkName: 'Relax',
-    },
-    {
       id: 'perk.relentless',
       perkName: 'Relentless',
     },
     {
-      id: 'perk.legend_spawn_zombie_high',
+      id: 'perk.legend_remake_man',
       perkName: 'Remake Man',
-    },
-    {
-      id: 'perk.legend_resurrectionist',
-      perkName: 'Resurrectionist',
     },
     {
       id: 'perk.legend_return_favor',
       perkName: 'Return Favor',
-    },
-    {
-      id: 'perk.legend_push',
-      perkName: 'Revolt',
     },
     {
       id: 'perk.legend_roots',
@@ -1143,10 +795,6 @@ export const buildShareSeoData = {
       perkName: 'Rust',
     },
     {
-      id: 'perk.legend_scholar',
-      perkName: 'Scholar',
-    },
-    {
       id: 'perk.legend_specialist_bodyguard',
       perkName: 'Schwertkampfer',
     },
@@ -1159,10 +807,6 @@ export const buildShareSeoData = {
       perkName: 'Scry',
     },
     {
-      id: 'perk.legend_scry_trance',
-      perkName: 'Scry Area (Trance)',
-    },
-    {
       id: 'perk.legend_second_wind',
       perkName: 'Second Wind',
     },
@@ -1171,7 +815,7 @@ export const buildShareSeoData = {
       perkName: "Shepherd's Signature",
     },
     {
-      id: 'perk.shield_bash_legend',
+      id: 'perk.shield_bash',
       perkName: 'Shield Bash',
     },
     {
@@ -1179,28 +823,16 @@ export const buildShareSeoData = {
       perkName: 'Shield Expert',
     },
     {
+      id: 'perk.legend_mastery_shields',
+      perkName: 'Shield Mastery',
+    },
+    {
       id: 'perk.legend_shields_up',
       perkName: 'Shields Up!',
     },
     {
-      id: 'perk.legend_siphon',
-      perkName: 'Siphon',
-    },
-    {
-      id: 'perk.legend_skillful_stacking',
-      perkName: 'Skillful Stacking',
-    },
-    {
       id: 'perk.legend_slaughterer',
       perkName: 'Slaughterer',
-    },
-    {
-      id: 'perk.legend_sleep',
-      perkName: 'Sleep',
-    },
-    {
-      id: 'perk.legend_magic_sleep',
-      perkName: 'Sleep',
     },
     {
       id: 'perk.legend_sleight_of_hand',
@@ -1211,6 +843,10 @@ export const buildShareSeoData = {
       perkName: 'Sling Mastery',
     },
     {
+      id: 'perk.legend_slumber',
+      perkName: 'Slumber',
+    },
+    {
       id: 'perk.legend_smackdown',
       perkName: 'Smackdown',
     },
@@ -1219,19 +855,11 @@ export const buildShareSeoData = {
       perkName: 'Smashing Shields',
     },
     {
-      id: 'perk.legend_magic_soothing_wind',
-      perkName: 'Soothing Wind',
-    },
-    {
-      id: 'perk.legend_tools_spares',
-      perkName: 'Spare Parts',
-    },
-    {
       id: 'perk.mastery.spear',
       perkName: 'Spear Mastery',
     },
     {
-      id: 'perk.legend_specialist_spearwall',
+      id: 'perk.legend_spearwaller',
       perkName: 'Spearwaller',
     },
     {
@@ -1239,15 +867,7 @@ export const buildShareSeoData = {
       perkName: 'Spiritual Bond',
     },
     {
-      id: 'perk.legend_sprint',
-      perkName: 'Sprint',
-    },
-    {
-      id: 'perk.legend_staff_block',
-      perkName: 'Staff Block',
-    },
-    {
-      id: 'perk.legend_mastery_staff_stun',
+      id: 'perk.legend_staff_spins',
       perkName: 'Staff Spins',
     },
     {
@@ -1263,43 +883,23 @@ export const buildShareSeoData = {
       perkName: 'Steel Brow',
     },
     {
-      id: 'perk.legend_specialist_selfdefense',
-      perkName: 'Stick Fighting',
-    },
-    {
-      id: 'perk.legend_strength_in_numbers',
-      perkName: 'Strength in Numbers',
-    },
-    {
-      id: 'perk.legend_strict_sermons',
-      perkName: 'Strict Sermons',
-    },
-    {
       id: 'perk.student',
       perkName: 'Student',
     },
     {
-      id: 'perk.legend_stun',
-      perkName: 'Stun',
-    },
-    {
-      id: 'perk.legend_daze',
+      id: 'perk.legend_stupefy',
       perkName: 'Stupefy',
     },
     {
-      id: 'perk.legend_magic_daze',
-      perkName: 'Stupefy',
-    },
-    {
-      id: 'perk.legend_summon_catapult',
-      perkName: 'Summon Catapult',
+      id: 'perk.legend_summon_bear',
+      perkName: 'Summon Bear',
     },
     {
       id: 'perk.legend_summon_falcon',
       perkName: 'Summon Falcon',
     },
     {
-      id: 'perk.legend_summon_cat',
+      id: 'perk.legend_summon_familiar',
       perkName: 'Summon Familiar',
     },
     {
@@ -1319,10 +919,6 @@ export const buildShareSeoData = {
       perkName: 'Sundering Strikes',
     },
     {
-      id: 'perk.legend_surpress_urges',
-      perkName: 'Suppress Urges',
-    },
-    {
       id: 'perk.legend_swagger',
       perkName: 'Swagger',
     },
@@ -1335,32 +931,12 @@ export const buildShareSeoData = {
       perkName: 'Tactical Maneuvers',
     },
     {
-      id: 'perk.legend_taste_the_pain',
-      perkName: 'Taste the Pain',
-    },
-    {
-      id: 'perk.legend_teacher',
-      perkName: 'Teacher',
-    },
-    {
-      id: 'perk.legend_teleport',
-      perkName: 'Teleport',
-    },
-    {
-      id: 'perk.legend_magic_teleport',
-      perkName: 'Teleport',
-    },
-    {
       id: 'perk.legend_horse_tempi_change',
       perkName: 'Tempi Change',
     },
     {
       id: 'perk.legend_terrifying_visage',
       perkName: 'Terrifying Visage',
-    },
-    {
-      id: 'perk.legend_patient_hunter',
-      perkName: 'The Patient Hunter',
     },
     {
       id: 'perk.legend_vala_threads',
@@ -1383,10 +959,6 @@ export const buildShareSeoData = {
       perkName: 'Tip of the Fisherman',
     },
     {
-      id: 'perk.legend_tools_drawers',
-      perkName: 'Tools Drawers',
-    },
-    {
       id: 'perk.legend_vala_trance_mastery',
       perkName: 'Trance Mastery',
     },
@@ -1397,14 +969,6 @@ export const buildShareSeoData = {
     {
       id: 'perk.legend_true_believer',
       perkName: 'True Believer',
-    },
-    {
-      id: 'perk.legend_true_form',
-      perkName: 'True Form',
-    },
-    {
-      id: 'perk.legend_barter_trustworthy',
-      perkName: 'Trustworthy Demeanour',
     },
     {
       id: 'perk.legend_tumble',
@@ -1419,12 +983,12 @@ export const buildShareSeoData = {
       perkName: 'Unarmed Mastery',
     },
     {
-      id: 'perk.underdog',
-      perkName: 'Underdog',
+      id: 'perk.legend_unburdened',
+      perkName: 'Unburdened',
     },
     {
-      id: 'perk.legend_untouchable',
-      perkName: 'Untouchable',
+      id: 'perk.legend_underdog',
+      perkName: 'Underdog',
     },
     {
       id: 'perk.legend_vengeance',
@@ -1443,16 +1007,8 @@ export const buildShareSeoData = {
       perkName: 'Warden',
     },
     {
-      id: 'perk.legend_magic_web_bolt',
-      perkName: 'Web Bolt',
-    },
-    {
-      id: 'perk.legend_wheel_maintenance',
-      perkName: 'Wheel Maintenance',
-    },
-    {
-      id: 'perk.legend_whip_them_in_shape',
-      perkName: 'Whip them in Shape',
+      id: 'perk.legend_wide_swings',
+      perkName: 'Wide Swings',
     },
     {
       id: 'perk.legend_wind_reader',
@@ -1463,23 +1019,15 @@ export const buildShareSeoData = {
       perkName: 'Wither',
     },
     {
-      id: 'perk.legend_wolfform',
-      perkName: 'Wolf Form',
-    },
-    {
       id: 'perk.legend_specialist_woodsman',
       perkName: "Woodsman's Cuts",
     },
     {
-      id: 'perk.legend_woodworking',
-      perkName: 'Woodworking',
-    },
-    {
-      id: 'perk.perk_legend_zombie_bite',
-      perkName: 'Zombie bite',
+      id: 'perk.legend_zombie_bite',
+      perkName: 'Zombie Bite',
     },
   ],
-  referenceVersion: '19.4.23',
+  referenceVersion: '20.0.4',
 } satisfies BuildShareSeoData
 
 export type { BuildShareSeoPerkRecord }

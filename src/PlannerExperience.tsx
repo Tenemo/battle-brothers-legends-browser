@@ -1,3 +1,4 @@
+import { migratePerkId } from './lib/legacy-perk-url-aliases'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import styles from './App.module.scss'
 import { BackgroundFitPanel } from './components/BackgroundFitPanel'
@@ -24,6 +25,7 @@ import {
 import { type RankedBackgroundFit } from './lib/background-fit'
 import {
   createBuildPlannerUrlSearch,
+  unavailableBuildLabels,
   createSharedBuildUrlSearch,
   type BuildPlannerUrlState,
 } from './lib/build-planner-url-state'
@@ -68,6 +70,9 @@ function getViewportBackgroundFitExpandedState() {
 }
 
 export function PlannerExperience() {
+  const [unavailablePicks, setUnavailablePicks] = useState(() =>
+    typeof window === 'undefined' ? [] : unavailableBuildLabels(window.location.search, allPerks),
+  )
   const initialUrlState = useInitialBuildPlannerUrlState({
     availableCategoryNames: allAvailableCategories,
     availableBackgroundVeteranPerkLevelIntervals,
@@ -206,24 +211,33 @@ export function PlannerExperience() {
   const savedBuildViews = useMemo<BuildPlannerSavedBuild[]>(
     () =>
       savedBuilds.map((savedBuild) => {
-        const availablePerks = savedBuild.pickedPerkIds.flatMap((pickedPerkId) => {
+        const migratedIds = [...new Set(savedBuild.pickedPerkIds.map(migratePerkId))]
+        const availablePerks = migratedIds.flatMap((pickedPerkId) => {
           const pickedPerk = allPerksById.get(pickedPerkId)
 
           return pickedPerk ? [pickedPerk] : []
         })
         const availablePerkIdSet = new Set(availablePerks.map((perk) => perk.id))
-        const availableOptionalPerkIds = savedBuild.optionalPerkIds.filter((optionalPerkId) =>
-          availablePerkIdSet.has(optionalPerkId),
+        const requiredIds = new Set(
+          savedBuild.pickedPerkIds
+            .filter((id) => !savedBuild.optionalPerkIds.includes(id))
+            .map(migratePerkId),
+        )
+        const availableOptionalPerkIds = [
+          ...new Set(savedBuild.optionalPerkIds.map(migratePerkId)),
+        ].filter(
+          (optionalPerkId) =>
+            availablePerkIdSet.has(optionalPerkId) && !requiredIds.has(optionalPerkId),
         )
 
         return {
           availablePerkIds: availablePerks.map((perk) => perk.id),
           id: savedBuild.id,
-          missingPerkCount: savedBuild.pickedPerkIds.length - availablePerks.length,
+          missingPerkCount: migratedIds.length - availablePerks.length,
           name: savedBuild.name,
           optionalPerkIds: availableOptionalPerkIds,
           perkNames: availablePerks.map((perk) => perk.perkName),
-          pickedPerkCount: savedBuild.pickedPerkIds.length,
+          pickedPerkCount: migratedIds.length,
           plannerFilters: savedBuild.plannerFilters,
           referenceVersion: savedBuild.referenceVersion,
           updatedAt: savedBuild.updatedAt,
@@ -847,6 +861,17 @@ export function PlannerExperience() {
   return (
     <PlannerInteractionProvider interaction={plannerInteraction}>
       <BuildPlanner
+        availabilityNotice={
+          unavailablePicks.length > 0 && (
+            <aside role="status">
+              This link includes picks unavailable as combat perks in Legends 20:{' '}
+              {unavailablePicks.join(', ')}.{' '}
+              <button type="button" onClick={() => setUnavailablePicks([])}>
+                Dismiss
+              </button>
+            </aside>
+          )
+        }
         hasActiveBackgroundFitSearch={hasActiveBackgroundFitSearch}
         individualPerkGroups={buildPlannerGroups.individualPerkGroups}
         isSavedBuildsLoading={isSavedBuildsLoading}
@@ -876,6 +901,8 @@ export function PlannerExperience() {
       />
 
       <main
+        id="main-content"
+        tabIndex={-1}
         className={styles.workspace}
         data-background-fit-collapsed={!isBackgroundFitPanelExpanded}
         data-background-fit-search-active={hasActiveBackgroundFitSearch}

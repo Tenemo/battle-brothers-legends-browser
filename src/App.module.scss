@@ -1,6 +1,25 @@
 @use './styles/mixins' as *;
 
 @layer layout {
+  .mountPoint {
+    display: contents;
+  }
+
+  .skipLink {
+    position: fixed;
+    top: var(--space-md);
+    left: var(--space-md);
+    z-index: var(--z-index-modal);
+    transform: translateY(calc(-100% - var(--space-xl)));
+    padding: var(--space-md) var(--space-xl);
+    color: var(--text-primary);
+    background: var(--surface-overlay);
+
+    &:focus {
+      transform: none;
+    }
+  }
+
   .appShell {
     position: relative;
     display: flex;
@@ -234,6 +253,10 @@
       padding: var(--primitive-length-0-65rem);
     }
 
+    [aria-busy='true'] .workspace {
+      --workspace-background-fit-column: var(--rail-button-thickness);
+    }
+
     .workspace {
       --workspace-background-fit-column: var(--workspace-medium-background-fit-column);
       --workspace-category-column: var(--workspace-medium-category-column);
@@ -295,6 +318,11 @@
   }
 
   @include mobile {
+    // Keep independently scrolling panels in document order when virtual rows are remeasured.
+    .workspace > * {
+      isolation: isolate;
+    }
+
     .hero {
       flex-direction: column;
       gap: var(--primitive-length-0-38rem);
@@ -311,11 +339,16 @@
     }
 
     .heroTopActions {
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      place-items: center start;
       width: 100%;
     }
 
     .heroMeta {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: stretch;
       justify-content: flex-start;
     }
 

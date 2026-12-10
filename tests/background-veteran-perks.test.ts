@@ -38,7 +38,7 @@ describe('background veteran perk interval pills', () => {
   })
 
   test('keeps narrower 1 / 2 origin overrides in veteran pill tooltips', () => {
-    const holyCrusader = getBackground('background.legend_crusader')
+    const holyCrusader = getBackground('background.legend_commander_crusader')
     const vala = getBackground('background.legend_vala')
     const holyCrusaderTwoLevelBadge = getBackgroundVeteranPerkLevelIntervalBadges(
       holyCrusader,

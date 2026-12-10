@@ -20,7 +20,8 @@ Use it to:
 - Filter perks by category and perk group.
 - Pick perks into a build and compare shared perk group coverage.
 - Rank backgrounds against the current build.
+- Open Professions to plan camp skills for a background, account for recruitment rolls, and share the order of your picks.
 - Inspect perk, perk group, and background details.
 - Save, load, and share builds from the browser.
 
-The planner supports [Legends 19.4.23](https://github.com/Battle-Brothers-Legends/Legends-public/releases/tag/19.4.23), using its perk data, game icons, background rules, scenario sources, and dynamic perk group information to keep build planning fast and readable.
+The planner supports [Legends 20.0.4](https://github.com/Battle-Brothers-Legends/Legends-public/releases/tag/20.0.4), using its perk data, game icons, background rules, scenario sources, and dynamic perk group information to keep build planning fast and readable.

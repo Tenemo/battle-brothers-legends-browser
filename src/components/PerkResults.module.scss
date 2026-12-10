@@ -333,6 +333,9 @@
     .resultsListScroller {
       max-height: none;
       min-height: 0;
+
+      // Keep remeasured virtual rows inside the results panel during long page scrolls.
+      contain: paint;
       overflow: visible;
       padding-right: 0;
     }

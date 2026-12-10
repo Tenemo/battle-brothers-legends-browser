@@ -35,7 +35,7 @@ describe('origin and ancient scroll perk groups', () => {
   test('drops perks whose placements are only origin or ancient scroll perk groups', () => {
     expect(filteredPerksByName.has('Magic Missile')).toBe(false)
     expect(filteredPerksByName.has('Chain Lightning')).toBe(false)
-    expect(filteredPerksByName.has('Ammunition Binding')).toBe(false)
+    expect(filteredPerksByName.has('Coordinated Volleys')).toBe(false)
   })
 
   test('can include origin perk groups without ancient scroll perk groups', () => {
@@ -44,7 +44,7 @@ describe('origin and ancient scroll perk groups', () => {
       shouldIncludeOriginPerkGroups: true,
     })
     const originPerksByName = new Map(originPerks.map((perk) => [perk.perkName, perk]))
-    const ammunitionBinding = originPerksByName.get('Ammunition Binding')
+    const ammunitionBinding = originPerksByName.get('Coordinated Volleys')
     const magicMissileFocus = originPerksByName.get('Magic Missile Focus')
 
     expect(ammunitionBinding?.placements.map((placement) => placement.perkGroupName)).toEqual([
@@ -73,7 +73,7 @@ describe('origin and ancient scroll perk groups', () => {
     const ancientScrollPerksByName = new Map(
       ancientScrollPerks.map((perk) => [perk.perkName, perk]),
     )
-    const ammunitionBinding = ancientScrollPerksByName.get('Ammunition Binding')
+    const ammunitionBinding = ancientScrollPerksByName.get('Coordinated Volleys')
     const magicMissileFocus = ancientScrollPerksByName.get('Magic Missile Focus')
 
     expect(ammunitionBinding).toBeUndefined()

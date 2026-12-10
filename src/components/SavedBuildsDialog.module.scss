@@ -1,12 +1,12 @@
 @use '../styles/mixins' as *;
 
 @layer components {
-  .dialogBackdrop {
-    @include dialog-backdrop;
-  }
-
   .savedBuildsDialog {
-    width: min(var(--primitive-length-42rem), 100%);
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(var(--primitive-length-42rem), calc(100% - 2 * var(--space-3xl)));
+    color: var(--text-primary);
     max-height: min(40rem, calc(var(--primitive-length-100vh) - var(--control-height-md)));
 
     @include dialog-surface;
@@ -14,6 +14,14 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
+
+    &::backdrop {
+      background: rgb(0 0 0 / 0.62);
+    }
+
+    &:not([open]) {
+      display: none;
+    }
 
     h2 {
       margin: 0;
@@ -103,6 +111,9 @@
   }
 
   .savedBuildsStatusMessage {
+    // Keep saved-build controls still when transient feedback clears during a pointer press.
+    min-block-size: calc(1lh + 2 * var(--space-md) + 2 * var(--primitive-length-1px));
+    flex-shrink: 0;
     margin: 0;
     border: var(--primitive-length-1px) solid var(--border-success);
     border-radius: var(--radius-lg);
@@ -111,6 +122,11 @@
     color: var(--text-success);
     font-size: var(--type-body-size);
     line-height: var(--type-body-line-height);
+
+    &:empty {
+      background: transparent;
+      border-color: transparent;
+    }
 
     &[data-status='error'] {
       border-color: var(--border-danger);
@@ -187,12 +203,8 @@
   }
 
   @include mobile {
-    .dialogBackdrop {
-      align-items: stretch;
-      padding: var(--space-lg);
-    }
-
     .savedBuildsDialog {
+      width: calc(100% - 2 * var(--space-lg));
       max-height: calc(var(--primitive-length-100vh) - var(--primitive-length-1-12rem));
     }
 

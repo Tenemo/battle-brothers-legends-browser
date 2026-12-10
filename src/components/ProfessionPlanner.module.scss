@@ -1,0 +1,54 @@
+@layer components {
+  .trigger,
+  .dialog button,
+  .dialog select {
+    color: var(--text-primary);
+    background: var(--surface-overlay-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: var(--space-xs) var(--space-md);
+    cursor: pointer;
+  }
+
+  .dialog {
+    max-width: min(46rem, 94vw);
+    max-height: 85dvh;
+    overflow: auto;
+    color: var(--text-primary);
+    background: var(--surface-overlay-raised);
+    padding: var(--space-xl);
+
+    &::backdrop {
+      background: rgb(0 0 0 / 0.65);
+    }
+
+    select {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .shareMessage {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    form {
+      float: right;
+    }
+
+    label {
+      display: block;
+      margin-block: var(--space-md);
+    }
+
+    img {
+      vertical-align: middle;
+      margin-right: var(--space-sm);
+    }
+  }
+}

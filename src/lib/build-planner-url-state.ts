@@ -190,7 +190,8 @@ function createPerkUrlLabel(
   perk: LegendsPerkUrlRecord,
   perkNameCountByLookupValue: Map<string, number>,
 ): string {
-  return (perkNameCountByLookupValue.get(normalizeLookupValue(perk.perkName)) ?? 0) > 1
+  return perk.id === 'perk.legend_underdog' ||
+    (perkNameCountByLookupValue.get(normalizeLookupValue(perk.perkName)) ?? 0) > 1
     ? createDisambiguatedPerkUrlLabel(perk)
     : perk.perkName
 }
@@ -216,6 +217,79 @@ function createPerkIdByLookupValue(perks: LegendsPerkUrlRecord[]): Map<string, s
   })
 
   return perkIdByLookupValue
+}
+
+const legacyBackgroundSelections: Record<string, [string, string]> = {
+  'background.legend_noble_ranged/legend-noble-ranged': [
+    'background.legend_arbalester',
+    'legend-arbalester',
+  ],
+  'background.legend_commander_assassin/legend-assassin-commander': [
+    'background.legend_commander_assassin',
+    'legend-commander-assassin',
+  ],
+  'background.legend_commander_berserker/legend-berserker-commander': [
+    'background.legend_commander_berserker',
+    'legend-commander-berserker',
+  ],
+  'background.bladedancer/legend-bladedancer': [
+    'background.legend_bladedancer',
+    'legend-bladedancer',
+  ],
+  'legend_conscript_ranged_background/legend-conscript-ranged': [
+    'background.legend_conscript',
+    'legend-conscript-ranged',
+  ],
+  'background.legend_noble_shield/legend-noble-shield': [
+    'background.legend_foot_soldier',
+    'legend-foot-soldier',
+  ],
+  'background.legend_commander_beggar/legend-beggar-commander': [
+    'background.legend_commander_beggar',
+    'legend-commander-beggar',
+  ],
+  'legend_gladiator_prizefighter_background/legend-gladiator-prizefighter': [
+    'background.gladiator',
+    'legend-gladiator-prizefighter',
+  ],
+  'background.legend_guildmaster/legend-guildmaster': [
+    'background.legend_guild_master',
+    'legend-guild-master',
+  ],
+  'background.legend_crusader/legend-crusader': [
+    'background.legend_commander_crusader',
+    'legend-commander-crusader',
+  ],
+  'background.legend_lonewolf/legend-lonewolf': ['background.legend_lone_wolf', 'legend-lone-wolf'],
+  'background.legend_commander_necro/legend-necro-commander': [
+    'background.legend_commander_necro',
+    'legend-commander-necro',
+  ],
+  'background.legend_commander_noble/legend-noble-commander': [
+    'background.legend_commander_noble',
+    'legend-commander-noble',
+  ],
+  'background.legend_commander_ranger/legend-ranger-commander': [
+    'background.legend_commander_ranger',
+    'legend-commander-ranger',
+  ],
+  'background.legend_ranger/legend-ranger': ['background.legend_warden', 'legend-warden'],
+  'background.legend_warlock_summoner/legend-warlock-summoner': [
+    'background.legend_reanimator',
+    'legend-reanimator',
+  ],
+}
+
+export function unavailableBuildLabels(search: string, perks: LegendsPerkUrlRecord[]): string[] {
+  const params = new URLSearchParams(search)
+  const lookup = createPerkIdByLookupValue(perks)
+  return [
+    ...new Set(
+      getGroupedParamValues(params, 'build').filter(
+        (label) => !lookup.has(normalizeLookupValue(label)),
+      ),
+    ),
+  ]
 }
 
 function createBackgroundOptionsByIdLookupValue(
@@ -257,18 +331,17 @@ function readDetailSelectionSearchParam({
     return noDetailSelection
   }
 
+  const rawId = params.get(backgroundDetailParamName) ?? ''
+  const rawSource = params.get(backgroundDetailSourceParamName) ?? ''
+  const legacy = legacyBackgroundSelections[rawId + '/' + rawSource]
   const backgroundOptions =
-    backgroundOptionsByIdLookupValue.get(
-      normalizeLookupValue(params.get(backgroundDetailParamName) ?? ''),
-    ) ?? []
+    backgroundOptionsByIdLookupValue.get(normalizeLookupValue(legacy?.[0] ?? rawId)) ?? []
 
   if (backgroundOptions.length === 0) {
     return noDetailSelection
   }
 
-  const backgroundSourceLookupValue = normalizeLookupValue(
-    params.get(backgroundDetailSourceParamName) ?? '',
-  )
+  const backgroundSourceLookupValue = normalizeLookupValue(legacy?.[1] ?? rawSource)
   const selectedBackground =
     backgroundOptions.find(
       (backgroundOption) =>
@@ -533,11 +606,19 @@ export function readBuildPlannerUrlState(
     }
   }
 
+  const optionalLabels = new Set(
+    getGroupedParamValues(params, optionalPerksParamName).map(normalizeLookupValue),
+  )
+  const labelsByPerkId = new Map<string, Set<string>>()
   for (const buildValue of getGroupedParamValues(params, buildParamName)) {
     const lookupValue = normalizeLookupValue(buildValue)
     const perkId = perkIdByLookupValue.get(lookupValue)
 
-    if (!perkId || pickedPerkIdSet.has(perkId)) {
+    if (!perkId) continue
+    const labels = labelsByPerkId.get(perkId) ?? new Set<string>()
+    labels.add(normalizeLookupValue(buildValue))
+    labelsByPerkId.set(perkId, labels)
+    if (pickedPerkIdSet.has(perkId)) {
       continue
     }
 
@@ -553,6 +634,13 @@ export function readBuildPlannerUrlState(
       continue
     }
 
+    const mergedLabels = labelsByPerkId.get(perkId)
+    if (
+      mergedLabels &&
+      mergedLabels.size > 1 &&
+      [...mergedLabels].some((label) => !optionalLabels.has(label))
+    )
+      continue
     optionalPerkIdSet.add(perkId)
     optionalPerkIds.push(perkId)
   }

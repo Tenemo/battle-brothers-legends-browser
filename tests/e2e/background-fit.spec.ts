@@ -28,13 +28,13 @@ const denseSharedBuildUrl =
   '/?build=Student,Muscularity,Battle+Forged,Immovable+Object,Brawny,Steadfast,Steel+Brow,Perfect+Fit,Axe+Mastery,Battle+Flow,Balance,Mind+over+Body,Lone+Wolf,Last+Stand,Berserk,Killing+Frenzy,Swagger,Rebound,Fortified+Mind,Hold+Out,Underdog,Assured+Conquest'
 const denseSharedBuildSearchBackgroundName = 'Disowned Noble'
 const denseSharedBuildSearchBackgroundQuery = 'disowned'
-const apprenticeDangerPayDetailUrl =
-  '/?detail=background&background=background.apprentice&background-source=apprentice&build=Danger+Pay'
+const apprenticeAlertDetailUrl =
+  '/?detail=background&background=background.apprentice&background-source=apprentice&build=Alert'
 
 async function openFirstApprenticeOtherNativePerkTooltip(
   page: Page,
 ): Promise<{ perkName: string; tooltip: Locator }> {
-  await gotoBuildPlannerUrl(page, apprenticeDangerPayDetailUrl, mediumBuildPlannerViewport)
+  await gotoBuildPlannerUrl(page, apprenticeAlertDetailUrl, mediumBuildPlannerViewport)
   await expect(page.getByRole('heading', { level: 1, name: 'Build planner' })).toBeVisible()
 
   const backgroundFitPanel = getBackgroundFitPanel(page)
@@ -931,9 +931,9 @@ test('filters the background fit list with the background search field', async (
   const backgroundFitPanel = getBackgroundFitPanel(page)
   const backgroundSearchInput = backgroundFitPanel.getByLabel('Search backgrounds')
   const backgroundFitPanelBody = backgroundFitPanel.getByTestId('background-fit-panel-body')
-  const oathtakerCard = backgroundFitPanel
+  const fishermanCard = backgroundFitPanel
     .getByTestId('background-fit-card')
-    .filter({ hasText: 'Oathtaker' })
+    .filter({ hasText: 'Fisherman' })
     .first()
 
   await expect(backgroundSearchInput).toBeVisible()
@@ -941,51 +941,51 @@ test('filters the background fit list with the background search field', async (
     shouldObserveProgress: true,
   })
   await expectLocatorVisibleInVirtualizedScrollContainer({
-    label: 'Oathtaker background fit card',
+    label: 'Fisherman background fit card',
     page,
     scrollContainer: backgroundFitPanelBody,
-    target: oathtakerCard,
+    target: fishermanCard,
   })
   await expect(
-    oathtakerCard.getByTestId('background-fit-summary-value').filter({ hasText: '0.3/1' }),
+    fishermanCard.getByTestId('background-fit-summary-value').filter({ hasText: '0.4/1' }),
   ).toBeVisible()
   await expect(
-    oathtakerCard
+    fishermanCard
       .getByTestId('background-fit-summary-label')
       .filter({ hasText: 'Expected must-have perks pickable' }),
   ).toBeVisible()
-  const oathtakerExpectedBuildPerksBadge = oathtakerCard
+  const fishermanExpectedBuildPerksBadge = fishermanCard
     .getByTestId('background-fit-summary-metric')
-    .filter({ hasText: /Expected must-have perks pickable\s*0\.3\/1/i })
+    .filter({ hasText: /Expected must-have perks pickable\s*0\.4\/1/i })
 
-  await expect(oathtakerExpectedBuildPerksBadge).toHaveAttribute(
+  await expect(fishermanExpectedBuildPerksBadge).toHaveAttribute(
     'title',
-    /average of 0\.3 of 1 must-have picked perks/i,
+    /average of 0\.4 of 1 must-have picked perks/i,
   )
-  await expect(oathtakerExpectedBuildPerksBadge).toHaveAttribute(
+  await expect(fishermanExpectedBuildPerksBadge).toHaveAttribute(
     'title',
     /Alternate perk-group placements count once per picked perk/i,
   )
-  await expect(oathtakerExpectedBuildPerksBadge).not.toHaveAttribute(
+  await expect(fishermanExpectedBuildPerksBadge).not.toHaveAttribute(
     'title',
-    /Expected 0\.3\/1 must-have perks pickable/i,
+    /Expected 0\.4\/1 must-have perks pickable/i,
   )
-  await expect(oathtakerExpectedBuildPerksBadge).toHaveAttribute(
+  await expect(fishermanExpectedBuildPerksBadge).toHaveAttribute(
     'aria-label',
-    /Expected 0\.3\/1 must-have perks pickable/i,
+    /Expected 0\.4\/1 must-have perks pickable/i,
   )
-  const oathtakerRankBeforeFiltering = await page.evaluate(() => {
-    const oathtakerCard = [
+  const fishermanRankBeforeFiltering = await page.evaluate(() => {
+    const fishermanCard = [
       ...document.querySelectorAll('[data-testid="background-fit-card"]'),
     ].find(
       (backgroundFitCard) =>
-        backgroundFitCard.querySelector('h3')?.textContent?.trim() === 'Oathtaker',
+        backgroundFitCard.querySelector('h3')?.textContent?.trim() === 'Fisherman',
     )
 
-    return oathtakerCard?.querySelector('[data-testid="background-fit-rank"]')?.textContent ?? null
+    return fishermanCard?.querySelector('[data-testid="background-fit-rank"]')?.textContent ?? null
   })
 
-  expect(oathtakerRankBeforeFiltering).toMatch(/^\d+$/)
+  expect(fishermanRankBeforeFiltering).toMatch(/^\d+$/)
   await backgroundFitPanelBody.evaluate((element) => {
     element.scrollTop = element.scrollHeight
   })
@@ -996,63 +996,65 @@ test('filters the background fit list with the background search field', async (
     (element) => element.getBoundingClientRect().width,
   )
 
-  await backgroundSearchInput.fill('Oath')
+  await backgroundSearchInput.fill('Fisher')
   await expect(
     backgroundFitPanel.getByRole('button', { name: 'Clear background search' }),
   ).toBeVisible()
   await expect
     .poll(async () => backgroundFitPanelBody.evaluate((element) => element.scrollTop))
     .toBeLessThanOrEqual(1)
-  const oathtakerHeading = backgroundFitPanel.getByRole('heading', {
+  const fishermanHeading = backgroundFitPanel.getByRole('heading', {
     level: 3,
-    name: 'Oathtaker',
+    name: 'Fisherman',
   })
-  const oathtakerToggle = backgroundFitPanel.getByRole('button', {
-    name: 'Inspect background Oathtaker',
+  const fishermanToggle = backgroundFitPanel.getByRole('button', {
+    name: 'Inspect background Fisherman',
   })
 
-  await expect(oathtakerHeading).toBeVisible()
-  await expect(oathtakerToggle).toBeVisible()
+  await expect(fishermanHeading).toBeVisible()
+  await expect(fishermanToggle).toBeVisible()
   await expect
     .poll(async () =>
       page.evaluate(() => {
-        const oathtakerCard = [
+        const fishermanCard = [
           ...document.querySelectorAll('[data-testid="background-fit-card"]'),
         ].find(
           (backgroundFitCard) =>
-            backgroundFitCard.querySelector('h3')?.textContent?.trim() === 'Oathtaker',
+            backgroundFitCard.querySelector('h3')?.textContent?.trim() === 'Fisherman',
         )
 
         return (
-          oathtakerCard?.querySelector('[data-testid="background-fit-rank"]')?.textContent ?? null
+          fishermanCard?.querySelector('[data-testid="background-fit-rank"]')?.textContent ?? null
         )
       }),
     )
-    .toBe(oathtakerRankBeforeFiltering)
-  await expect(backgroundFitPanel.locator('[data-search-highlight="true"]')).toContainText(['Oath'])
+    .toBe(fishermanRankBeforeFiltering)
+  await expect(backgroundFitPanel.locator('[data-search-highlight="true"]')).toContainText([
+    'Fisher',
+  ])
   await expect
     .poll(async () => {
       return page.evaluate(() => {
         const backgroundFitPanelBody = document.querySelector(
           '[data-testid="background-fit-panel-body"]',
         )
-        const oathtakerHeading = [
+        const fishermanHeading = [
           ...document.querySelectorAll('[data-testid="background-fit-card"] h3'),
-        ].find((heading) => heading.textContent?.trim() === 'Oathtaker')
+        ].find((heading) => heading.textContent?.trim() === 'Fisherman')
 
         if (
           !(backgroundFitPanelBody instanceof HTMLElement) ||
-          !(oathtakerHeading instanceof HTMLElement)
+          !(fishermanHeading instanceof HTMLElement)
         ) {
           return false
         }
 
         const backgroundFitPanelBodyBox = backgroundFitPanelBody.getBoundingClientRect()
-        const oathtakerHeadingBox = oathtakerHeading.getBoundingClientRect()
+        const fishermanHeadingBox = fishermanHeading.getBoundingClientRect()
 
         return (
-          oathtakerHeadingBox.top >= backgroundFitPanelBodyBox.top &&
-          oathtakerHeadingBox.bottom <= backgroundFitPanelBodyBox.bottom
+          fishermanHeadingBox.top >= backgroundFitPanelBodyBox.top &&
+          fishermanHeadingBox.bottom <= backgroundFitPanelBodyBox.bottom
         )
       })
     })
@@ -1122,23 +1124,23 @@ test('positions veteran interval pills at the bottom right without reserving tab
 
   const backgroundFitPanel = getBackgroundFitPanel(page)
   const backgroundFitPanelBody = backgroundFitPanel.getByTestId('background-fit-panel-body')
-  const oathtakerCard = backgroundFitPanel
+  const fishermanCard = backgroundFitPanel
     .getByTestId('background-fit-card')
-    .filter({ hasText: 'Oathtaker' })
+    .filter({ hasText: 'Fisherman' })
     .first()
 
   await expectBackgroundFitCalculationComplete(backgroundFitPanel, {
     shouldObserveProgress: true,
   })
   await expectLocatorVisibleInVirtualizedScrollContainer({
-    label: 'Oathtaker background fit card',
+    label: 'Fisherman background fit card',
     page,
     scrollContainer: backgroundFitPanelBody,
-    target: oathtakerCard,
+    target: fishermanCard,
   })
 
-  const veteranBadgeMetrics = await oathtakerCard.evaluate((card) => {
-    const trigger = card.querySelector('button')
+  const veteranBadgeMetrics = await fishermanCard.evaluate((card) => {
+    const trigger = card.querySelector('[data-testid="background-fit-card-content"]')
     const headerMain = card.querySelector('[class*="backgroundFitCardHeaderMain"]')
     const metricTable = card.querySelector('[data-testid="background-fit-summary-table"]')
     const metricValues = [...card.querySelectorAll('[data-testid="background-fit-summary-value"]')]
@@ -1244,7 +1246,7 @@ test('filters source backgrounds from the background search menu', async ({ page
 
   await filterBackgroundsButton.click()
 
-  const backgroundFiltersGroup = page.getByRole('group', {
+  const backgroundFiltersGroup = page.getByRole('region', {
     name: 'Background filters',
   })
   const originBackgroundsCheckbox = backgroundFiltersGroup.getByRole('checkbox', {
@@ -1387,7 +1389,7 @@ test('filters source backgrounds from the background search menu', async ({ page
       }),
     })
     await sharedFilterBackgroundsButton.click()
-    const sharedBackgroundFiltersGroup = sharedPage.getByRole('group', {
+    const sharedBackgroundFiltersGroup = sharedPage.getByRole('region', {
       name: 'Background filters',
     })
 
@@ -1462,7 +1464,7 @@ test('filters source backgrounds from the background search menu', async ({ page
   await page.getByLabel('Search perks').click()
   await expect(filterBackgroundsButton).toHaveAttribute('aria-expanded', 'false')
   await expect(
-    page.getByRole('group', {
+    page.getByRole('region', {
       name: 'Background filters',
     }),
   ).toHaveCount(0)
@@ -1502,7 +1504,7 @@ test('keeps the background filter dropdown visible above overlapped content', as
   ).toBeVisible()
   await filterBackgroundsButton.click()
 
-  const backgroundFiltersGroup = page.getByRole('group', {
+  const backgroundFiltersGroup = page.getByRole('region', {
     name: 'Background filters',
   })
 
@@ -1603,7 +1605,7 @@ test('keeps the background filter dropdown visible above overlapped content', as
 })
 
 test('shows probabilistic background fit matches with plain percentage text', async ({ page }) => {
-  await gotoBuildPlannerUrl(page, apprenticeDangerPayDetailUrl, mediumBuildPlannerViewport)
+  await gotoBuildPlannerUrl(page, apprenticeAlertDetailUrl, mediumBuildPlannerViewport)
 
   const backgroundFitPanel = getBackgroundFitPanel(page)
   const detailPanel = getDetailPanel(page)
@@ -1660,26 +1662,26 @@ test('shows probabilistic background fit matches with plain percentage text', as
     (otherNativeGroupLayout?.listWidth ?? 0) / 3 + 4,
   )
   await expect(
-    otherNativePerkGroupsSection.getByRole('button', { name: 'Select perk group Barter' }),
+    otherNativePerkGroupsSection.getByRole('button', { name: 'Select perk group Calm' }),
   ).toHaveCount(0)
 
   const matchedPerkGroupsRegion = detailPanel.getByRole('region', { name: 'Matched perk groups' })
-  const barterMatchButton = matchedPerkGroupsRegion.getByRole('button', {
-    name: 'Select perk group Barter',
+  const calmMatchButton = matchedPerkGroupsRegion.getByRole('button', {
+    name: 'Select perk group Calm',
   })
-  const barterMatchRow = barterMatchButton.locator(
+  const calmMatchRow = calmMatchButton.locator(
     'xpath=ancestor::*[@data-testid="planner-group-card"][1]',
   )
 
   await expect(detailPanel.getByText('Possible', { exact: true }).first()).toBeVisible()
-  await expect(barterMatchButton).toBeVisible()
-  await expect(barterMatchRow).toHaveAttribute('data-testid', 'planner-group-card')
-  await expect(barterMatchRow.getByTestId('background-fit-category-badge')).toHaveCount(0)
-  await expect(barterMatchRow.getByTestId('planner-slot-category')).toHaveCount(0)
-  await expect(barterMatchRow.getByTestId('background-fit-match-probability-badge')).toHaveText(
+  await expect(calmMatchButton).toBeVisible()
+  await expect(calmMatchRow).toHaveAttribute('data-testid', 'planner-group-card')
+  await expect(calmMatchRow.getByTestId('background-fit-category-badge')).toHaveCount(0)
+  await expect(calmMatchRow.getByTestId('planner-slot-category')).toHaveCount(0)
+  await expect(calmMatchRow.getByTestId('background-fit-match-probability-badge')).toHaveText(
     /\d+(\.\d)?%/,
   )
-  const barterMatchProbabilityStyle = await barterMatchRow
+  const calmMatchProbabilityStyle = await calmMatchRow
     .getByTestId('background-fit-match-probability-badge')
     .evaluate((element) => {
       const computedStyle = window.getComputedStyle(element)
@@ -1691,16 +1693,16 @@ test('shows probabilistic background fit matches with plain percentage text', as
       }
     })
 
-  expect(barterMatchProbabilityStyle).toEqual({
+  expect(calmMatchProbabilityStyle).toEqual({
     backgroundImage: 'none',
     borderRadius: '0px',
     paddingLeft: '0px',
   })
-  await expect(barterMatchRow).not.toContainText(/\/\s*\d+\s+perks?\s*\//)
-  await barterMatchButton.click()
+  await expect(calmMatchRow).not.toContainText(/\/\s*\d+\s+perks?\s*\//)
+  await calmMatchButton.click()
   await expect(page.getByLabel('Search perks')).toHaveValue('')
-  await expect(page.getByRole('button', { name: 'Disable category Profession' })).toBeVisible()
-  await expect(getSidebarPerkGroupButton(page, 'Barter')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Disable category Traits' })).toBeVisible()
+  await expect(getSidebarPerkGroupButton(page, 'Calm')).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('keeps the background search enabled without any picked perks', async ({ page }) => {
@@ -1713,15 +1715,17 @@ test('keeps the background search enabled without any picked perks', async ({ pa
   await expect(backgroundFitPanel.getByText(/Showing all backgrounds/i)).toHaveCount(0)
   await expect(backgroundFitPanel.getByText(/Exact probabilities/i)).toHaveCount(0)
 
-  await backgroundSearchInput.fill('Oath')
+  await backgroundSearchInput.fill('Fisher')
 
   await expect(
     backgroundFitPanel.getByRole('heading', {
       level: 3,
-      name: 'Oathtaker',
+      name: 'Fisherman',
     }),
   ).toBeVisible()
-  await expect(backgroundFitPanel.locator('[data-search-highlight="true"]')).toContainText(['Oath'])
+  await expect(backgroundFitPanel.locator('[data-search-highlight="true"]')).toContainText([
+    'Fisher',
+  ])
   await expect(backgroundFitPanel.getByText(/Ranked by expected perks pickable./i)).toHaveCount(0)
 })
 
@@ -1764,19 +1768,23 @@ test('keeps duplicate background disambiguator spaces visible when highlighted',
 
   const backgroundFitPanel = getBackgroundFitPanel(page)
   const backgroundSearchInput = backgroundFitPanel.getByLabel('Search backgrounds')
-  const originalBeggarPill = backgroundFitPanel
+  const gladiatorOriginPill = backgroundFitPanel
     .getByTestId('background-fit-disambiguator')
-    .filter({ hasText: 'Challenge: original beggar' })
+    .filter({ hasText: 'Variant: Gladiator origin' })
 
-  await backgroundSearchInput.fill('beggar')
+  await backgroundSearchInput.fill('gladiator origin')
 
-  await expect(originalBeggarPill).toHaveCount(1)
-  await expectHighlightedPillBoundaryGap(originalBeggarPill, 'beggar', 'before-highlight')
+  await expect(gladiatorOriginPill).toHaveCount(1)
+  await expectHighlightedPillBoundaryGap(
+    gladiatorOriginPill,
+    'gladiator origin',
+    'before-highlight',
+  )
 
-  await backgroundSearchInput.fill('original')
+  await backgroundSearchInput.fill('gladiator')
 
-  await expect(originalBeggarPill).toHaveCount(1)
-  await expectHighlightedPillBoundaryGap(originalBeggarPill, 'original', 'after-highlight')
+  await expect(gladiatorOriginPill).toHaveCount(1)
+  await expectHighlightedPillBoundaryGap(gladiatorOriginPill, 'gladiator', 'after-highlight')
 })
 
 test('labels duplicate backgrounds by gameplay distinction', async ({ page }) => {
@@ -1789,13 +1797,13 @@ test('labels duplicate backgrounds by gameplay distinction', async ({ page }) =>
 
   await expect
     .poll(() => getVisibleDisambiguatorLabelsForBackground(page, 'Framed Beggar'))
-    .toEqual(['Challenge: original beggar', 'Challenge: scaling beggar'])
+    .toEqual([])
 
   await backgroundSearchInput.fill('gladiator')
 
   await expect
     .poll(() => getVisibleDisambiguatorLabelsForBackground(page, 'Gladiator'))
-    .toEqual(['Variant: Legion'])
+    .toEqual(['Variant: Gladiator origin', 'Variant: Legion', 'Variant: Old gladiator'])
 })
 
 test('keeps zero-match backgrounds after matching backgrounds in the full ranked list', async ({
@@ -1820,9 +1828,9 @@ test('keeps zero-match backgrounds after matching backgrounds in the full ranked
   })
 
   expect(backgroundNameOrder).toContain('Apprentice')
-  expect(backgroundNameOrder).toContain('Oathtaker')
+  expect(backgroundNameOrder).toContain('Fisherman')
   expect(backgroundNameOrder.indexOf('Apprentice')).toBeLessThan(
-    backgroundNameOrder.indexOf('Oathtaker'),
+    backgroundNameOrder.indexOf('Fisherman'),
   )
 })
 

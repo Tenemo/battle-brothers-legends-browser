@@ -29,19 +29,11 @@ import {
 } from './support/build-planner-page'
 
 const manyPickedPerkNames = [
-  'Adaptive',
   'Adrenaline',
-  'Albedo',
-  'Alcohol Brewing',
   'Alert',
-  'Align Joints',
   'Ambidextrous',
-  'Ammunition Binding',
-  'Ammunition Bundles',
-  'Anatomical Studies',
   'Anchor',
   'Anticipation',
-  'Arrange Bones',
   'Assassinate',
   'Assured Conquest',
   'Athlete',
@@ -50,12 +42,20 @@ const manyPickedPerkNames = [
   'Backflip',
   'Backstabber',
   'Backswing',
-  'Bags And Belts',
   'Balance',
   'Ballistics',
-  'Bandage Mastery',
   'Barrage',
   'Battering Ram',
+  'Battle Flow',
+  'Battle Forged',
+  'Battlefield Control',
+  'Battleheart',
+  'Berserk',
+  'Berserker Rage',
+  'Big Game Hunter',
+  'Blacksmiths Technique',
+  'Blend in',
+  'Bloodbath',
 ]
 
 function createBuildUrl(perkNames: string[]): string {
@@ -749,9 +749,7 @@ test('groups perk groups by shared and individual perk coverage', async ({ page 
   await expect(buildSharedGroupsList).toContainText('Immovable Object')
   await expect(buildSharedGroupsList).toContainText('Steadfast')
   await expect(buildSharedGroupsList.getByTestId('planner-group-card')).toHaveCount(2)
-  await expect(
-    buildIndividualGroupsList.getByText('Sturdy / Swordmasters', { exact: true }),
-  ).toBeVisible()
+  await expect(buildIndividualGroupsList.getByText('Sturdy', { exact: true })).toBeVisible()
   await expect(buildIndividualGroupsList.getByText('Steadfast', { exact: true })).toBeVisible()
   await expect(buildIndividualGroupsList.getByTestId('planner-group-card')).toHaveCount(1)
 })
@@ -1278,18 +1276,19 @@ test('filters multi-option planner group icons individually', async ({ page }) =
   const activePlannerBorderColor = await getResolvedCssBorderColor(page, 'var(--border-strong)')
   const multiOptionGroupCard = getBuildIndividualGroupsList(page)
     .getByTestId('planner-group-card')
-    .filter({ hasText: 'Heavy Armor / Sturdy / Swordmasters' })
+    .filter({ hasText: 'Heavy Armor / Sturdy' })
   const iconButtons = multiOptionGroupCard.getByTestId('planner-group-option-button')
   const sturdyIconButton = multiOptionGroupCard.getByRole('button', {
     name: 'Select perk group Sturdy',
   })
   const sturdyIcon = sturdyIconButton.getByTestId('planner-group-option-icon')
-  const swordmastersIconButton = multiOptionGroupCard.getByRole('button', {
-    name: 'Select perk group Swordmasters',
+  const heavyArmorIconButton = multiOptionGroupCard.getByRole('button', {
+    exact: true,
+    name: 'Select perk group Heavy Armor',
   })
 
   await expect(multiOptionGroupCard).toBeVisible()
-  await expect(iconButtons).toHaveCount(3)
+  await expect(iconButtons).toHaveCount(2)
 
   const sturdyIconBorderBeforeHover = await sturdyIcon.evaluate(
     (element) => window.getComputedStyle(element).borderTopColor,
@@ -1314,11 +1313,11 @@ test('filters multi-option planner group icons individually', async ({ page }) =
   await expect(getSidebarPerkGroupButton(page, 'Sturdy')).toHaveAttribute('aria-pressed', 'true')
 
   await searchPerks(page, 'temporary search')
-  await swordmastersIconButton.click()
+  await heavyArmorIconButton.click()
 
   await expect(page.getByLabel('Search perks')).toHaveValue('')
-  await expect(page.getByRole('button', { name: 'Disable category Enemy' })).toBeVisible()
-  await expect(getSidebarPerkGroupButton(page, 'Swordmasters')).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Disable category Defense' })).toBeVisible()
+  await expect(getSidebarPerkGroupButton(page, 'Heavy Armor')).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -1654,7 +1653,7 @@ test('keeps long planner group names compact without category text', async ({ pa
 
   const plannerGroupCard = getBuildIndividualGroupsList(page)
     .getByTestId('planner-group-card')
-    .filter({ hasText: 'Heavy Armor / Sturdy / Swordmasters' })
+    .filter({ hasText: 'Heavy Armor / Sturdy' })
 
   await expect(plannerGroupCard).toBeVisible()
   await expect(plannerGroupCard.getByText('Steadfast', { exact: true })).toBeVisible()
@@ -1687,7 +1686,7 @@ test('keeps long planner group names compact without category text', async ({ pa
   })
 
   expect(plannerGroupCardMetrics).not.toBeNull()
-  expect(plannerGroupCardMetrics!.groupNameText).toBe('Heavy Armor / Sturdy / Swordmasters')
+  expect(plannerGroupCardMetrics!.groupNameText).toBe('Heavy Armor / Sturdy')
   expect(plannerGroupCardMetrics!.groupNameLineClamp).toBe('1')
   expect(plannerGroupCardMetrics!.groupNameHeight).toBeLessThanOrEqual(
     plannerGroupCardMetrics!.groupNameLineHeight + 1,
@@ -1751,23 +1750,23 @@ test('keeps ancient scroll group tile markers from reserving header space', asyn
 
 test('wraps picked perk names at spaces inside compact fixed tiles', async ({ page }) => {
   await gotoBuildPlanner(page, { height: 768, width: 1366 })
-  await gotoBuildPlannerUrl(page, createBuildUrl(['Ammunition Bundles', 'Clarity']))
+  await gotoBuildPlannerUrl(page, createBuildUrl(['Heightened Reflexes', 'Clarity']))
   await expect(page.getByRole('heading', { level: 1, name: 'Build planner' })).toBeVisible()
 
-  const ammunitionBundlesPickedPerkTile = getBuildPerksBar(page)
+  const heightenedReflexesPickedPerkTile = getBuildPerksBar(page)
     .getByTestId('planner-slot-perk')
-    .filter({ hasText: 'Ammunition Bundles' })
-  const ammunitionBundlesRemoveButton = ammunitionBundlesPickedPerkTile.getByTestId(
+    .filter({ hasText: 'Heightened Reflexes' })
+  const heightenedReflexesRemoveButton = heightenedReflexesPickedPerkTile.getByTestId(
     'planner-slot-remove-button',
   )
 
-  await expect(ammunitionBundlesPickedPerkTile).toBeVisible()
-  await expect(ammunitionBundlesRemoveButton).toHaveAttribute(
+  await expect(heightenedReflexesPickedPerkTile).toBeVisible()
+  await expect(heightenedReflexesRemoveButton).toHaveAttribute(
     'title',
-    'Remove Ammunition Bundles from build',
+    'Remove Heightened Reflexes from build',
   )
 
-  const pickedPerkMetrics = await ammunitionBundlesPickedPerkTile.evaluate((pickedPerkTile) => {
+  const pickedPerkMetrics = await heightenedReflexesPickedPerkTile.evaluate((pickedPerkTile) => {
     const pickedPerkActionPanel = pickedPerkTile.querySelector(
       '[data-testid="planner-slot-action-panel"]',
     )
@@ -1779,7 +1778,7 @@ test('wraps picked perk names at spaces inside compact fixed tiles', async ({ pa
       '[data-testid="planner-slot-remove-button"]',
     )
     const pickedPerkInspectButton = pickedPerkTile.querySelector(
-      'button[aria-label="Ammunition Bundles, view from build planner"]',
+      'button[aria-label="Heightened Reflexes, view from build planner"]',
     )
     const buildPlanner = pickedPerkTile.closest('[aria-label="Build planner"]')
 
@@ -1877,7 +1876,7 @@ test('wraps picked perk names at spaces inside compact fixed tiles', async ({ pa
       widthStyle: computedStyle.width,
     }
   })
-  const pickedPerkNameSizeBeforeHover = await ammunitionBundlesPickedPerkTile
+  const pickedPerkNameSizeBeforeHover = await heightenedReflexesPickedPerkTile
     .getByTestId('planner-picked-perk-name')
     .evaluate((pickedPerkName) => {
       const rectangle = pickedPerkName.getBoundingClientRect()
@@ -1888,9 +1887,9 @@ test('wraps picked perk names at spaces inside compact fixed tiles', async ({ pa
       }
     })
 
-  await ammunitionBundlesPickedPerkTile.hover()
+  await heightenedReflexesPickedPerkTile.hover()
 
-  const pickedPerkActionPanelStyleAfterHover = await ammunitionBundlesPickedPerkTile
+  const pickedPerkActionPanelStyleAfterHover = await heightenedReflexesPickedPerkTile
     .getByTestId('planner-slot-action-panel')
     .evaluate((pickedPerkActionPanel) => {
       const pickedPerkActionPanelStyle = window.getComputedStyle(pickedPerkActionPanel)
@@ -1899,7 +1898,7 @@ test('wraps picked perk names at spaces inside compact fixed tiles', async ({ pa
         visibility: pickedPerkActionPanelStyle.visibility,
       }
     })
-  const pickedPerkNameSizeAfterHover = await ammunitionBundlesPickedPerkTile
+  const pickedPerkNameSizeAfterHover = await heightenedReflexesPickedPerkTile
     .getByTestId('planner-picked-perk-name')
     .evaluate((pickedPerkName) => {
       const rectangle = pickedPerkName.getBoundingClientRect()

@@ -12,6 +12,10 @@ import { BuildRequirementIcon, CategoryChevron, CategorySidebarRailChevron } fro
 import sharedStyles from './SharedControls.module.scss'
 import styles from './CategorySidebar.module.scss'
 
+function formatPerkCount(count = 0) {
+  return count + ' ' + (count === 1 ? 'perk' : 'perks')
+}
+
 type PickedPerkRequirementCounts = {
   mustHave: number
   optional: number
@@ -127,7 +131,7 @@ export function CategorySidebar({
           />
         </span>
         <span aria-hidden="true" className={styles.categorySidebarRailButtonLabel}>
-          Categories
+          Category filters
         </span>
       </button>
 
@@ -152,7 +156,7 @@ export function CategorySidebar({
           ) : null}
         </div>
         <button
-          aria-label="Show all categories"
+          aria-label={`Show all categories ${formatPerkCount(allPerkCount)}`}
           aria-pressed={categoryFilterMode === 'all'}
           className={styles.categoryChip}
           onClick={onSelectAllCategories}
@@ -161,7 +165,7 @@ export function CategorySidebar({
           <span className={styles.categoryChipStart}>
             <span className={styles.categoryLabel}>All categories</span>
           </span>
-          <span>{allPerkCount}</span>
+          <span> {allPerkCount}</span>
         </button>
         {displayedCategoryNames.map((availableCategoryName) => {
           const activePerkGroupOptions =
@@ -229,7 +233,7 @@ export function CategorySidebar({
                   />
                 </button>
                 <button
-                  aria-label={`${isActive ? 'Disable' : 'Enable'} category ${availableCategoryName}`}
+                  aria-label={`${isActive ? 'Disable' : 'Enable'} category ${availableCategoryName} ${formatPerkCount(categoryCounts.get(availableCategoryName))}`}
                   aria-pressed={isActive}
                   className={styles.categorySelectButton}
                   data-highlighted={shouldHighlightCategory}
@@ -253,7 +257,7 @@ export function CategorySidebar({
                       availableCategoryName,
                       pickedPerkRequirementCountInCategory,
                     )}
-                    <span>{categoryCounts.get(availableCategoryName)}</span>
+                    <span> {categoryCounts.get(availableCategoryName)}</span>
                   </span>
                 </button>
               </div>
@@ -264,7 +268,7 @@ export function CategorySidebar({
                     Perk groups
                   </p>
                   <button
-                    aria-label="Show all perk groups"
+                    aria-label={`Show all perk groups ${formatPerkCount(categoryCounts.get(availableCategoryName))}`}
                     aria-pressed={isAllPerkGroupsSelectionActive}
                     className={styles.perkGroupChip}
                     onClick={() => onResetCategoryPerkGroups(availableCategoryName)}
@@ -272,6 +276,7 @@ export function CategorySidebar({
                   >
                     <span className={styles.perkGroupChipStart}>All perk groups</span>
                     <span className={styles.perkGroupChipEnd}>
+                      {' '}
                       {categoryCounts.get(availableCategoryName)}
                     </span>
                   </button>
@@ -296,7 +301,7 @@ export function CategorySidebar({
                     )
                     return (
                       <button
-                        aria-label={`Select perk group ${perkGroupOption.perkGroupName}`}
+                        aria-label={`Select perk group ${perkGroupOption.perkGroupName} ${formatPerkCount(perkGroupOption.perkCount)}`}
                         aria-pressed={isSelectedPerkGroup}
                         className={styles.perkGroupChip}
                         data-ancient-scroll-perk-group={isAncientScrollPerkGroup}
@@ -335,7 +340,7 @@ export function CategorySidebar({
                             perkGroupOption.perkGroupId,
                             pickedPerkRequirementCountInPerkGroup,
                           )}
-                          <span data-testid="perk-group-count">{perkGroupOption.perkCount}</span>
+                          <span data-testid="perk-group-count"> {perkGroupOption.perkCount}</span>
                         </span>
                       </button>
                     )

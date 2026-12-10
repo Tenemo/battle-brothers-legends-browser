@@ -102,6 +102,7 @@ export type LegendsBackgroundStartingAttributeKey =
   | 'Stamina'
 
 export type LegendsBackgroundStartingAttributeRange = {
+  actorRanges?: Record<string, number[]>
   attributeKey: LegendsBackgroundStartingAttributeKey
   attributeName: string
   iconPath: string
@@ -167,7 +168,33 @@ type LegendsBackgroundFitRules = {
   classWeaponDependencies: LegendsBackgroundFitClassWeaponDependency[]
 }
 
+type ProfessionLink = { from: string; to: string }
+type ProfessionBackground = {
+  key: string
+  name: string
+  known: string[]
+  roots: string[]
+  special: string[]
+  hidden: string[]
+  unlocks: ProfessionLink[]
+  favouredEnemyChance: number
+}
+export type ProfessionCatalog = {
+  professions: { key: string; name: string; iconPath: string; description: string }[]
+  backgrounds: ProfessionBackground[]
+  roots: string[]
+  extraRoots: string[]
+  randomRoots: number | null
+  favouredEnemies: string[]
+  unlocks: ProfessionLink[]
+  passiveMultiplier: number
+  scholarMultiplier: number
+  scholarPointLevel: number
+  levels: number[]
+}
+
 export type LegendsPerksDataset = {
+  professionCatalog?: ProfessionCatalog
   backgroundFitBackgrounds: LegendsBackgroundFitBackgroundDefinition[]
   backgroundFitRules: LegendsBackgroundFitRules
   generatedAt: string

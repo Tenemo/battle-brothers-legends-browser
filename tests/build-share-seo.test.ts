@@ -70,13 +70,11 @@ describe('build share SEO', () => {
       '?build=Double+Strike,Daze--perk.legend_daze,Daze--perk.legend_magic_daze&optional=Double+Strike,Daze--perk.legend_magic_daze',
     )
 
-    expect(seoPayload.canonicalSearch).toBe(
-      '?build=Flux,Stupefy--perk.legend_daze,Stupefy--perk.legend_magic_daze&optional=Flux,Stupefy--perk.legend_magic_daze',
-    )
+    expect(seoPayload.canonicalSearch).toBe('?build=Flux,Cacophony,Stupefy&optional=Flux,Stupefy')
     expect(seoPayload.pickedPerkCount).toBe(3)
     expect(seoPayload.pickedPerks).toEqual([
       { perkName: 'Flux' },
-      { perkName: 'Stupefy' },
+      { perkName: 'Cacophony' },
       { perkName: 'Stupefy' },
     ])
   })

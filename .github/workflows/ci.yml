@@ -127,6 +127,26 @@ jobs:
       - name: verify Netlify edge manifest
         run: pnpm check:netlify-manifest
 
+      - name: validate served and rendered HTML
+        run: pnpm check:html
+
+      - name: verify startup against the production build
+        env:
+          PLAYWRIGHT_TEST_BUILD: 'true'
+        run: pnpm test:e2e 00-production-browser-readiness.spec.ts --project=chrome-desktop --workers=1 --output=test-results/web-quality/startup
+
+      - name: check mobile and desktop performance budgets
+        run: pnpm check:performance
+
+      - name: upload web quality reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-quality-reports
+          path: test-results/web-quality
+          if-no-files-found: ignore
+          retention-days: 7
+
   e2e-linux:
     name: e2e linux (${{ matrix.project.name }})
     runs-on: ubuntu-latest
