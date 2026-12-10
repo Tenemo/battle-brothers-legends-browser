@@ -463,8 +463,7 @@
 
     @include surface-transition;
 
-    &[data-selected='true'],
-    &[data-requirement='must-have'] {
+    &[data-selected='true'] {
       @include active-corner-ornaments(0, var(--primitive-length-0-98rem));
     }
 
@@ -498,17 +497,8 @@
       border-color: var(--border-planner-must-have);
       background: var(--surface-planner-must-have);
       color: #f6ebd9;
-      box-shadow: var(--shadow-planner-must-have);
 
-      &::before {
-        opacity: 0.73;
-      }
-
-      &[data-selected='true']::before {
-        opacity: 1;
-      }
-
-      &:is(:hover, :focus-within, [data-highlighted='true'], [data-selected='true']) {
+      &:is(:hover, :focus-within, [data-highlighted='true'])[data-planner-item='picked-perk'] {
         border-color: var(--border-planner-must-have-active);
         background: var(--surface-planner-must-have-active);
         box-shadow: var(--shadow-planner-must-have-active);
@@ -530,14 +520,19 @@
       box-shadow: none;
 
       &[data-selected='true']::before {
-        opacity: 0.28;
+        opacity: 0.55;
         filter: grayscale(0.85);
       }
 
-      &:is(:hover, :focus-within, [data-highlighted='true'], [data-selected='true']) {
+      &[data-selected='true'] {
+        background: var(--surface-planner-optional-active);
+      }
+
+      &:is(:hover, :focus-within, [data-highlighted='true'])[data-planner-item='picked-perk'] {
         border-color: var(--border-planner-optional-active);
         background: var(--surface-planner-optional-active);
         color: #c9c0b5;
+        box-shadow: var(--shadow-planner-optional-active);
       }
     }
   }

@@ -575,7 +575,7 @@ test('build planner separates shared and individual perk groups without layout d
     }
   })
 
-  expect(hoverMetricsAfter.backgroundImage).toContain('rgb(81, 60, 39)')
+  expect(hoverMetricsAfter.backgroundImage).toContain('rgb(100, 73, 44)')
   expectCssRgbColorsToMatch(hoverMetricsAfter.borderColor, activeMustHaveBorder)
   expect(
     Math.abs(hoverMetricsAfter.tileRectangle.top - hoverMetricsBefore.tileRectangle.top),
@@ -3031,15 +3031,50 @@ test('keeps chained picks prominent when inspecting an optional perk', async ({ 
     await getResolvedCssBackgroundColor(page, '#211e1b'),
   )
   await expect(chained.getByTestId('planner-slot-requirement-must-have')).toBeVisible()
-  expect(await chained.evaluate((el) => getComputedStyle(el, '::before').opacity)).toBe('0.73')
-  expect(await optional.evaluate((el) => getComputedStyle(el, '::before').opacity)).toBe('0.28')
+  expect(await chained.evaluate((el) => getComputedStyle(el, '::before').backgroundImage)).toBe(
+    'none',
+  )
+  expect(await optional.evaluate((el) => getComputedStyle(el, '::before').opacity)).toBe('0.55')
   const inspect = chained.getByRole('button', { name: 'Net Mastery, view from build planner' })
   await inspect.focus()
   await page.keyboard.press('Enter')
   await expect(chained).toHaveAttribute('data-selected', 'true')
-  expect(await chained.evaluate((el) => getComputedStyle(el, '::before').opacity)).toBe('1')
+  expect(
+    await chained.evaluate((el) => getComputedStyle(el, '::before').backgroundImage),
+  ).toContain('gradient')
   await expect(optional).toHaveCSS(
     'background-color',
     await getResolvedCssBackgroundColor(page, '#121110'),
   )
+})
+
+test('shows a highlight stripe only on the matching picks in a mixed build', async ({ page }) => {
+  const params = new URLSearchParams({
+    build:
+      "Net Mastery,Browbeater's Bludgeon,Butchers Fillet,Dedication,Inventor's Armaments,Sleight of Hand",
+    optional: "Inventor's Armaments,Sleight of Hand",
+  })
+  await gotoBuildPlannerUrl(page, '/?' + params, { width: 2560, height: 1313 })
+  const tiles = getBuildPerksBar(page).getByTestId('planner-slot-perk')
+  const groups = getBuildIndividualGroupsList(page)
+  const nets = tiles.filter({ hasText: 'Net Mastery' })
+  const inventor = tiles.filter({ hasText: "Inventor's Armaments" })
+  const stripe = /0px 3px 0px/
+  await expect(tiles).toHaveCount(6)
+  await expect(nets).not.toHaveCSS('box-shadow', stripe)
+  await groups
+    .getByRole('button', { name: 'Select perk group Nets', exact: true })
+    .hover({ position: { x: 50, y: 10 } })
+  await expect(nets).toHaveAttribute('data-highlighted', 'true')
+  await expect(nets).toHaveCSS('box-shadow', stripe)
+  await expect(tiles.filter({ hasText: 'Dedication' })).not.toHaveCSS('box-shadow', stripe)
+  await groups
+    .getByRole('button', { name: 'Select perk group Inventor', exact: true })
+    .hover({ position: { x: 50, y: 10 } })
+  await expect(inventor).toHaveAttribute('data-highlighted', 'true')
+  await expect(inventor).toHaveCSS('box-shadow', stripe)
+  await expect(inventor).toHaveCSS('background-image', 'none')
+  await expect(nets).not.toHaveCSS('box-shadow', stripe)
+  await page.mouse.move(1, 1)
+  await expect(inventor).not.toHaveCSS('box-shadow', stripe)
 })
