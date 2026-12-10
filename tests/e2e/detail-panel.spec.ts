@@ -157,7 +157,12 @@ test('shows imported background metadata only in the background detail panel', a
   }
 
   await backgroundFitPanel.getByLabel('Search backgrounds').fill('Peddler')
-  await backgroundFitPanel.getByRole('button', { name: 'Inspect background Peddler' }).click()
+  await backgroundFitPanel
+    .getByRole('button', {
+      name: 'Inspect background Peddler (1 / 4 veteran perk interval)',
+      exact: true,
+    })
+    .click()
 
   const detailPanel = getDetailPanel(page)
   const metadataSection = detailPanel.getByTestId('detail-background-metadata-section')
@@ -390,7 +395,12 @@ test('shows the dominant study resource strategy for the reported Peddler build'
   }
 
   await backgroundFitPanel.getByLabel('Search backgrounds').fill('Peddler')
-  await backgroundFitPanel.getByRole('button', { name: 'Inspect background Peddler' }).click()
+  await backgroundFitPanel
+    .getByRole('button', {
+      name: 'Inspect background Peddler (1 / 4 veteran perk interval)',
+      exact: true,
+    })
+    .click()
 
   const detailPanel = getDetailPanel(page)
   const backgroundFitTables = detailPanel.getByTestId('detail-background-fit-tables')

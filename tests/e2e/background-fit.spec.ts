@@ -1768,19 +1768,23 @@ test('keeps duplicate background disambiguator spaces visible when highlighted',
 
   const backgroundFitPanel = getBackgroundFitPanel(page)
   const backgroundSearchInput = backgroundFitPanel.getByLabel('Search backgrounds')
-  const legionPill = backgroundFitPanel
+  const gladiatorOriginPill = backgroundFitPanel
     .getByTestId('background-fit-disambiguator')
-    .filter({ hasText: 'Variant: Legion' })
+    .filter({ hasText: 'Variant: Gladiator origin' })
 
-  await backgroundSearchInput.fill('legion')
+  await backgroundSearchInput.fill('gladiator origin')
 
-  await expect(legionPill).toHaveCount(1)
-  await expectHighlightedPillBoundaryGap(legionPill, 'legion', 'before-highlight')
+  await expect(gladiatorOriginPill).toHaveCount(1)
+  await expectHighlightedPillBoundaryGap(
+    gladiatorOriginPill,
+    'gladiator origin',
+    'before-highlight',
+  )
 
-  await backgroundSearchInput.fill('variant:')
+  await backgroundSearchInput.fill('gladiator')
 
-  await expect(legionPill).toHaveCount(1)
-  await expectHighlightedPillBoundaryGap(legionPill, 'variant:', 'after-highlight')
+  await expect(gladiatorOriginPill).toHaveCount(1)
+  await expectHighlightedPillBoundaryGap(gladiatorOriginPill, 'gladiator', 'after-highlight')
 })
 
 test('labels duplicate backgrounds by gameplay distinction', async ({ page }) => {
@@ -1799,7 +1803,7 @@ test('labels duplicate backgrounds by gameplay distinction', async ({ page }) =>
 
   await expect
     .poll(() => getVisibleDisambiguatorLabelsForBackground(page, 'Gladiator'))
-    .toEqual(['Variant: Legion'])
+    .toEqual(['Variant: Gladiator origin', 'Variant: Legion', 'Variant: Old gladiator'])
 })
 
 test('keeps zero-match backgrounds after matching backgrounds in the full ranked list', async ({
