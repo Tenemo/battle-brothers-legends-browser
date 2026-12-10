@@ -387,7 +387,7 @@ test('keeps many saved builds scrollable inside the saved builds dialog', async 
   await expect(savedBuildsList.getByText('Overflow build 12', { exact: true })).toBeVisible()
 
   const initialListMetrics = await savedBuildsList.evaluate((listElement) => {
-    const dialogElement = listElement.closest('[role="dialog"]')
+    const dialogElement = listElement.closest('dialog')
 
     if (!(dialogElement instanceof HTMLElement)) {
       return null
@@ -586,4 +586,24 @@ test('deletes saved builds from IndexedDB storage', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Deleted build')
   await expect(page.getByTestId('saved-builds-list')).not.toContainText('Temporary clarity')
   await expect(page.getByTestId('saved-builds-list')).toContainText('No saved builds yet.')
+})
+
+test('dismisses the saved builds modal with Escape or a backdrop click and restores focus', async ({
+  page,
+}) => {
+  await gotoBuildPlannerUrl(page, '/?build=Clarity', { width: 1024, height: 768 })
+  const trigger = page.getByRole('button', { name: 'Saved builds', exact: true })
+  const dialog = page.getByRole('dialog', { name: 'Saved builds' })
+  await trigger.click()
+  await expect(dialog.getByRole('textbox', { name: 'Build name' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  const bounds = await dialog.boundingBox()
+  expect(bounds!.x).toBeGreaterThan(1)
+  await page.mouse.click(bounds!.x - 1, bounds!.y + bounds!.height / 2)
+  await expect(dialog).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  expect(new URL(page.url()).searchParams.get('build')).toBe('Clarity')
 })

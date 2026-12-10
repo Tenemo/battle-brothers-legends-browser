@@ -1,18 +1,9 @@
-import { createRequire } from 'node:module'
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import type axe from 'axe-core'
 import { gotoBuildPlannerUrl } from './support/build-planner-page'
 
-declare global {
-  interface Window {
-    axe: typeof axe
-  }
-}
-
-const axeScript = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
-
 async function checkAccessibility(page: Page) {
-  const violations = await page.evaluate(async () => {
+  await page.evaluate(async () => {
     await document.fonts.ready
     await Promise.allSettled(
       document
@@ -20,25 +11,22 @@ async function checkAccessibility(page: Page) {
         .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
         .map((animation) => animation.finished),
     )
-    const results = await window.axe.run(document, {
-      runOnly: {
-        type: 'tag',
-        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
-      },
-    })
-    return results.violations.map(({ id, nodes }) => ({
+  })
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+    .analyze()
+  expect(
+    results.violations.map(({ id, nodes }) => ({
       id,
       elements: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
-    }))
-  })
-  expect(violations).toEqual([])
+    })),
+  ).toEqual([])
 }
 
 test('checks accessible names, contrast and semantics across planner surfaces', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.addInitScript({ path: axeScript })
   await gotoBuildPlannerUrl(page, '/?build=Clarity,Perfect+Focus&detail=perk&perk=Clarity')
   await page.getByRole('button', { name: 'Expand category Traits' }).click()
   await checkAccessibility(page)
@@ -190,13 +178,19 @@ test('loads visible combat and profession images and enforces the profession poi
   const dialog = page.getByRole('dialog', { name: 'Profession planner' })
   const icons = dialog.getByRole('list').locator('img')
   expect(await icons.count()).toBeGreaterThan(5)
-  await icons.evaluateAll((images) =>
-    Promise.all(
-      images.map(async (image) => {
-        await (image as HTMLImageElement).decode()
-      }),
-    ),
-  )
+  for (const icon of await icons.all()) {
+    await expect
+      .poll(() =>
+        icon.evaluate(
+          (image) =>
+            (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0,
+        ),
+      )
+      .toBe(true)
+    await icon.evaluate(async (image) => {
+      await (image as HTMLImageElement).decode()
+    })
+  }
   for (const name of [
     'Cooking',
     'Fletching',
@@ -222,7 +216,6 @@ test('exposes background details, filters and clear confirmation to assistive te
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.addInitScript({ path: axeScript })
   await gotoBuildPlannerUrl(
     page,
     '/?detail=background&background=background.executioner&background-source=executioner-southern&build=Clarity',

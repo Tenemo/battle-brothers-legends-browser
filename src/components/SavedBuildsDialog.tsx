@@ -2,7 +2,6 @@ import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState 
 import { Copy, Download, Save, Trash2, X } from 'lucide-react'
 import { joinClassNames } from '../lib/class-names'
 import type { SavedBuildPersistenceState } from '../lib/saved-builds-storage'
-import { useModalBackgroundInert } from '../lib/use-modal-background-inert'
 import type {
   BuildPlannerPickedPerk,
   BuildPlannerSavedBuild,
@@ -172,7 +171,7 @@ export function SavedBuildsDialog({
 }) {
   const titleId = useId()
   const nameInputId = useId()
-  const dialogBackdropRef = useRef<HTMLDivElement | null>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const nameInputRef = useRef<HTMLInputElement | null>(null)
   const [buildName, setBuildName] = useState('')
   const [isSaving, setIsSaving] = useState(false)
@@ -188,19 +187,13 @@ export function SavedBuildsDialog({
     ? savedBuildsErrorMessage
     : getSavedBuildOperationStatusLabel(savedBuildOperationStatus)
 
-  useModalBackgroundInert(dialogBackdropRef)
-
   useEffect(() => {
-    if (nameInputRef.current && !nameInputRef.current.disabled) {
-      nameInputRef.current.focus()
-      return
-    }
-
-    const firstFocusableElement = dialogBackdropRef.current
-      ? getFocusableSavedBuildsDialogElements(dialogBackdropRef.current)[0]
-      : null
-
-    firstFocusableElement?.focus()
+    const dialog = dialogRef.current
+    if (!dialog) return
+    dialog.showModal()
+    if (nameInputRef.current && !nameInputRef.current.disabled) nameInputRef.current.focus()
+    else getFocusableSavedBuildsDialogElements(dialog)[0]?.focus()
+    return () => dialog.close()
   }, [])
 
   function beginSavedBuildAction(): boolean {
@@ -297,200 +290,193 @@ export function SavedBuildsDialog({
   }
 
   return (
-    <div
-      className={styles.dialogBackdrop}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          onClose()
-          return
-        }
-
-        keepKeyboardFocusInsideSavedBuildsDialog(event)
+    <dialog
+      className={styles.savedBuildsDialog}
+      aria-labelledby={titleId}
+      ref={dialogRef}
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
       }}
+      onKeyDown={keepKeyboardFocusInsideSavedBuildsDialog}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
+        if (event.target !== event.currentTarget) return
+        const rect = event.currentTarget.getBoundingClientRect()
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        )
           onClose()
-        }
       }}
-      ref={dialogBackdropRef}
     >
-      <section
-        aria-labelledby={titleId}
-        aria-modal="true"
-        className={styles.savedBuildsDialog}
-        role="dialog"
-      >
-        <div className={styles.savedBuildsDialogHeader}>
-          <div>
-            <h2 id={titleId}>Saved builds</h2>
-            <p
-              className={styles.savedBuildsStorageStatus}
-              title={getSavedBuildPersistenceTooltip(savedBuildPersistenceState)}
-            >
-              {getSavedBuildPersistenceLabel(savedBuildPersistenceState)}
-            </p>
-          </div>
+      <div className={styles.savedBuildsDialogHeader}>
+        <div>
+          <h2 id={titleId}>Saved builds</h2>
+          <p
+            className={styles.savedBuildsStorageStatus}
+            title={getSavedBuildPersistenceTooltip(savedBuildPersistenceState)}
+          >
+            {getSavedBuildPersistenceLabel(savedBuildPersistenceState)}
+          </p>
+        </div>
+        <button
+          aria-label="Close saved builds"
+          className={joinClassNames(
+            plannerStyles.plannerActionButton,
+            styles.savedBuildsCloseButton,
+          )}
+          onClick={onClose}
+          type="button"
+        >
+          <X aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
+          Close
+        </button>
+      </div>
+
+      <form className={styles.savedBuildForm} onSubmit={handleSaveCurrentBuild}>
+        <label htmlFor={nameInputId}>Build name</label>
+        <div className={styles.savedBuildFormRow}>
+          <input
+            disabled={!hasPickedPerks || isSavedBuildActionPending}
+            id={nameInputId}
+            onChange={(event) => setBuildName(event.target.value)}
+            placeholder={defaultSavedBuildName}
+            ref={nameInputRef}
+            type="text"
+            value={buildName}
+          />
           <button
-            aria-label="Close saved builds"
             className={joinClassNames(
               plannerStyles.plannerActionButton,
-              styles.savedBuildsCloseButton,
+              styles.savedBuildPrimaryButton,
             )}
-            onClick={onClose}
-            type="button"
+            disabled={!hasPickedPerks || isSavedBuildActionPending}
+            type="submit"
           >
-            <X aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
-            Close
+            <Save aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
+            {isSaving ? 'Saving' : 'Save current'}
           </button>
         </div>
+      </form>
 
-        <form className={styles.savedBuildForm} onSubmit={handleSaveCurrentBuild}>
-          <label htmlFor={nameInputId}>Build name</label>
-          <div className={styles.savedBuildFormRow}>
-            <input
-              disabled={!hasPickedPerks || isSavedBuildActionPending}
-              id={nameInputId}
-              onChange={(event) => setBuildName(event.target.value)}
-              placeholder={defaultSavedBuildName}
-              ref={nameInputRef}
-              type="text"
-              value={buildName}
-            />
-            <button
-              className={joinClassNames(
-                plannerStyles.plannerActionButton,
-                styles.savedBuildPrimaryButton,
-              )}
-              disabled={!hasPickedPerks || isSavedBuildActionPending}
-              type="submit"
-            >
-              <Save aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
-              {isSaving ? 'Saving' : 'Save current'}
-            </button>
-          </div>
-        </form>
-
-        {statusLabel ? (
-          <p
-            className={styles.savedBuildsStatusMessage}
-            data-status={savedBuildsErrorMessage ? 'error' : 'success'}
-            role={savedBuildsErrorMessage ? 'alert' : 'status'}
-          >
-            {statusLabel}
-          </p>
-        ) : null}
-
-        <div
-          className={joinClassNames(styles.savedBuildsList, 'app-scrollbar')}
-          data-scroll-container="true"
-          data-testid="saved-builds-list"
+      {statusLabel ? (
+        <p
+          className={styles.savedBuildsStatusMessage}
+          data-status={savedBuildsErrorMessage ? 'error' : 'success'}
+          role={savedBuildsErrorMessage ? 'alert' : 'status'}
         >
-          {isSavedBuildsLoading ? (
-            <p className={styles.savedBuildsEmpty}>Loading saved builds.</p>
-          ) : savedBuilds.length === 0 ? (
-            <p className={styles.savedBuildsEmpty}>No saved builds yet.</p>
-          ) : (
-            savedBuilds.map((savedBuild) => {
-              const visiblePerkNames = savedBuild.perkNames.slice(0, 4)
-              const remainingPerkNameCount = savedBuild.perkNames.length - visiblePerkNames.length
-              const perkSummary =
-                savedBuild.missingPerkCount > 0
-                  ? `${savedBuild.availablePerkIds.length} of ${savedBuild.pickedPerkCount} perks available. ${savedBuild.missingPerkCount} unavailable.`
-                  : `${savedBuild.pickedPerkCount} perk${savedBuild.pickedPerkCount === 1 ? '' : 's'}.`
-              const isConfirmingOverwrite = confirmingOverwriteSavedBuildId === savedBuild.id
+          {statusLabel}
+        </p>
+      ) : null}
 
-              return (
-                <article
-                  className={styles.savedBuildCard}
-                  data-testid="saved-build-card"
-                  key={savedBuild.id}
-                >
-                  <div className={styles.savedBuildCardCopy}>
-                    <strong className={styles.savedBuildCardName}>{savedBuild.name}</strong>
-                    <p className={styles.savedBuildCardMeta}>{perkSummary}</p>
-                    <p className={styles.savedBuildCardPreview}>
-                      {visiblePerkNames.length > 0
-                        ? `${visiblePerkNames.join(', ')}${remainingPerkNameCount > 0 ? `, +${remainingPerkNameCount}` : ''}`
-                        : 'No available perks'}
-                    </p>
-                    <p className={styles.savedBuildCardMeta}>
-                      Updated {formatSavedBuildUpdatedAt(savedBuild.updatedAt)}
-                    </p>
-                  </div>
-                  <div className={styles.savedBuildCardActions}>
-                    <button
-                      aria-label={`Load saved build ${savedBuild.name}`}
-                      className={joinClassNames(
-                        plannerStyles.plannerActionButton,
-                        styles.savedBuildPrimaryButton,
-                      )}
-                      disabled={
-                        savedBuild.availablePerkIds.length === 0 || isSavedBuildActionPending
-                      }
-                      onClick={() => {
-                        onLoadSavedBuild(savedBuild.id)
-                        onClose()
-                      }}
-                      type="button"
-                    >
-                      <Download aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
-                      Load build
-                    </button>
-                    <button
-                      aria-label={
-                        isConfirmingOverwrite
-                          ? `Confirm overwrite saved build ${savedBuild.name}`
-                          : `Overwrite saved build ${savedBuild.name}`
-                      }
-                      className={joinClassNames(
-                        plannerStyles.plannerActionButton,
-                        styles.savedBuildPrimaryButton,
-                      )}
-                      disabled={!hasPickedPerks || isSavedBuildActionPending}
-                      onClick={() => {
-                        void handleOverwriteSavedBuild(savedBuild.id)
-                      }}
-                      type="button"
-                    >
-                      <Save aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
-                      {isConfirmingOverwrite ? 'Confirm?' : 'Overwrite'}
-                    </button>
-                    <button
-                      aria-label={`Copy saved build ${savedBuild.name} link`}
-                      className={plannerStyles.plannerActionButton}
-                      disabled={
-                        savedBuild.availablePerkIds.length === 0 || isSavedBuildActionPending
-                      }
-                      onClick={() => {
-                        void handleCopySavedBuildLink(savedBuild.id)
-                      }}
-                      type="button"
-                    >
-                      <Copy aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
-                      Copy link
-                    </button>
-                    <button
-                      aria-label={`Delete saved build ${savedBuild.name}`}
-                      className={joinClassNames(
-                        plannerStyles.plannerActionButton,
-                        styles.savedBuildDeleteButton,
-                      )}
-                      disabled={isSavedBuildActionPending}
-                      onClick={() => {
-                        void handleDeleteSavedBuild(savedBuild.id)
-                      }}
-                      type="button"
-                    >
-                      <Trash2 aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
-                      Delete
-                    </button>
-                  </div>
-                </article>
-              )
-            })
-          )}
-        </div>
-      </section>
-    </div>
+      <div
+        className={joinClassNames(styles.savedBuildsList, 'app-scrollbar')}
+        data-scroll-container="true"
+        data-testid="saved-builds-list"
+      >
+        {isSavedBuildsLoading ? (
+          <p className={styles.savedBuildsEmpty}>Loading saved builds.</p>
+        ) : savedBuilds.length === 0 ? (
+          <p className={styles.savedBuildsEmpty}>No saved builds yet.</p>
+        ) : (
+          savedBuilds.map((savedBuild) => {
+            const visiblePerkNames = savedBuild.perkNames.slice(0, 4)
+            const remainingPerkNameCount = savedBuild.perkNames.length - visiblePerkNames.length
+            const perkSummary =
+              savedBuild.missingPerkCount > 0
+                ? `${savedBuild.availablePerkIds.length} of ${savedBuild.pickedPerkCount} perks available. ${savedBuild.missingPerkCount} unavailable.`
+                : `${savedBuild.pickedPerkCount} perk${savedBuild.pickedPerkCount === 1 ? '' : 's'}.`
+            const isConfirmingOverwrite = confirmingOverwriteSavedBuildId === savedBuild.id
+
+            return (
+              <article
+                className={styles.savedBuildCard}
+                data-testid="saved-build-card"
+                key={savedBuild.id}
+              >
+                <div className={styles.savedBuildCardCopy}>
+                  <strong className={styles.savedBuildCardName}>{savedBuild.name}</strong>
+                  <p className={styles.savedBuildCardMeta}>{perkSummary}</p>
+                  <p className={styles.savedBuildCardPreview}>
+                    {visiblePerkNames.length > 0
+                      ? `${visiblePerkNames.join(', ')}${remainingPerkNameCount > 0 ? `, +${remainingPerkNameCount}` : ''}`
+                      : 'No available perks'}
+                  </p>
+                  <p className={styles.savedBuildCardMeta}>
+                    Updated {formatSavedBuildUpdatedAt(savedBuild.updatedAt)}
+                  </p>
+                </div>
+                <div className={styles.savedBuildCardActions}>
+                  <button
+                    aria-label={`Load saved build ${savedBuild.name}`}
+                    className={joinClassNames(
+                      plannerStyles.plannerActionButton,
+                      styles.savedBuildPrimaryButton,
+                    )}
+                    disabled={savedBuild.availablePerkIds.length === 0 || isSavedBuildActionPending}
+                    onClick={() => {
+                      onLoadSavedBuild(savedBuild.id)
+                      onClose()
+                    }}
+                    type="button"
+                  >
+                    <Download aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
+                    Load build
+                  </button>
+                  <button
+                    aria-label={
+                      isConfirmingOverwrite
+                        ? `Confirm overwrite saved build ${savedBuild.name}`
+                        : `Overwrite saved build ${savedBuild.name}`
+                    }
+                    className={joinClassNames(
+                      plannerStyles.plannerActionButton,
+                      styles.savedBuildPrimaryButton,
+                    )}
+                    disabled={!hasPickedPerks || isSavedBuildActionPending}
+                    onClick={() => {
+                      void handleOverwriteSavedBuild(savedBuild.id)
+                    }}
+                    type="button"
+                  >
+                    <Save aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
+                    {isConfirmingOverwrite ? 'Confirm?' : 'Overwrite'}
+                  </button>
+                  <button
+                    aria-label={`Copy saved build ${savedBuild.name} link`}
+                    className={plannerStyles.plannerActionButton}
+                    disabled={savedBuild.availablePerkIds.length === 0 || isSavedBuildActionPending}
+                    onClick={() => {
+                      void handleCopySavedBuildLink(savedBuild.id)
+                    }}
+                    type="button"
+                  >
+                    <Copy aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
+                    Copy link
+                  </button>
+                  <button
+                    aria-label={`Delete saved build ${savedBuild.name}`}
+                    className={joinClassNames(
+                      plannerStyles.plannerActionButton,
+                      styles.savedBuildDeleteButton,
+                    )}
+                    disabled={isSavedBuildActionPending}
+                    onClick={() => {
+                      void handleDeleteSavedBuild(savedBuild.id)
+                    }}
+                    type="button"
+                  >
+                    <Trash2 aria-hidden="true" className={plannerStyles.plannerButtonIcon} />
+                    Delete
+                  </button>
+                </div>
+              </article>
+            )
+          })
+        )}
+      </div>
+    </dialog>
   )
 }

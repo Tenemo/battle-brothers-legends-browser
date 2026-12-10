@@ -295,6 +295,11 @@
   }
 
   @include mobile {
+    // Keep independently scrolling panels in document order when virtual rows are remeasured.
+    .workspace > * {
+      isolation: isolate;
+    }
+
     .hero {
       flex-direction: column;
       gap: var(--primitive-length-0-38rem);
