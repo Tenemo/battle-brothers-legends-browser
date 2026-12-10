@@ -161,6 +161,7 @@ function PlannerSlotRequirementOptional() {
 export function BuildPlannerRequirementLegend() {
   return (
     <div
+      role="group"
       aria-label="Picked perk requirement legend"
       className={styles.plannerRequirementLegend}
       data-testid="planner-requirement-legend"

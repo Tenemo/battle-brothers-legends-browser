@@ -37,10 +37,18 @@ const virtualizedListComponents: Components<unknown, VirtualizedListContext> = {
   EmptyPlaceholder({ context }) {
     return context.emptyPlaceholder
   },
-  Item({ children, context, ...props }) {
+  Item(props) {
     return (
-      <div {...props} className={context.itemClassName} role="listitem">
-        {children}
+      <div
+        className={props.context.itemClassName}
+        data-index={props['data-index']}
+        data-item-index={props['data-item-index']}
+        data-item-group-index={props['data-item-group-index']}
+        data-known-size={props['data-known-size']}
+        style={props.style}
+        role="listitem"
+      >
+        {props.children}
       </div>
     )
   },

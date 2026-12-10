@@ -901,6 +901,8 @@ export function PlannerExperience() {
       />
 
       <main
+        id="main-content"
+        tabIndex={-1}
         className={styles.workspace}
         data-background-fit-collapsed={!isBackgroundFitPanelExpanded}
         data-background-fit-search-active={hasActiveBackgroundFitSearch}

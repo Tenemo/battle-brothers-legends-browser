@@ -281,3 +281,30 @@ test('keeps controls below a full mobile results list visible and tappable after
     }
   }
 })
+
+for (const [name, target] of [
+  ['Skip to main content', 'main-content'],
+  ['Skip to background rankings', 'background-rankings'],
+]) {
+  test(name + ' bypasses the header with the keyboard', async ({ page, browserName }) => {
+    await gotoBuildPlannerUrl(page, '/')
+    const next = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+    await page.keyboard.press(next)
+    await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused()
+    if (target === 'background-rankings') await page.keyboard.press(next)
+    const link = page.getByRole('link', { name, exact: true })
+    await expect(link).toBeFocused()
+    await expect(link).toBeInViewport()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#' + target)).toBeFocused()
+  })
+}
+
+test('opens a shared build at the heading on a phone', async ({ page }) => {
+  await gotoBuildPlannerUrl(page, '/?build=Clarity,Perfect+Focus', { width: 390, height: 844 })
+  await expect(
+    page.getByTestId('results-list').locator('[data-viewport-type="window"]'),
+  ).toBeAttached()
+  await expect(page.getByRole('heading', { level: 1, name: 'Build planner' })).toBeInViewport()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})

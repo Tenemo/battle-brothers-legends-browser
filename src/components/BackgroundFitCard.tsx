@@ -278,6 +278,7 @@ export function BackgroundFitStudyResourceBadges({
 
   return (
     <span
+      role="img"
       aria-label={studyResourceBadgeDisplay.accessibleLabel}
       className={styles.backgroundFitStudyResourceBadges}
       data-testid={backgroundStudyResourceBadgesTestId}
@@ -575,6 +576,7 @@ export function BackgroundFitCard({
           <div className={styles.backgroundFitCardHeaderMain}>
             <div className={styles.backgroundFitCardHeading}>
               <span
+                role="img"
                 aria-label={`Background fit rank ${rank + 1}`}
                 className={styles.backgroundFitRank}
                 data-testid="background-fit-rank"
@@ -644,6 +646,7 @@ export function BackgroundFitCard({
         >
           {veteranPerkLevelIntervalBadges.map((badge) => (
             <span
+              role="img"
               aria-label={`${badge.label} veteran perk interval`}
               className={styles.backgroundFitVeteranPerkBadge}
               data-testid="background-fit-veteran-perk-badge"

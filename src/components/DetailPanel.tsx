@@ -442,7 +442,11 @@ function DetailHistoryNavigation({
   onNavigateHistory: (direction: -1 | 1) => void
 }) {
   return (
-    <div className={styles.detailHistoryNavigation} aria-label="Detail history navigation">
+    <div
+      className={styles.detailHistoryNavigation}
+      role="group"
+      aria-label="Detail history navigation"
+    >
       <button
         aria-label="Show previous detail"
         className={styles.detailHistoryButton}
@@ -531,6 +535,7 @@ function DetailCollapsibleSection({
           <span className={styles.detailCollapsibleToggleHeading}>{sectionLabel}</span>
           {count === undefined ? null : (
             <span
+              role="img"
               aria-label={countLabel ?? `${count} ${sectionLabel.toLowerCase()}`}
               className={styles.detailCollapsibleToggleCount}
               data-testid={
@@ -2765,6 +2770,7 @@ function BackgroundFitOtherPerkGroupList({
       <div className={styles.detailOtherPerkGroupHeader}>
         <h4 className={styles.detailSubsectionHeading}>{label}</h4>
         <span
+          role="img"
           aria-label={formatNativePerkGroupCount(otherPerkGroups.length, label.toLowerCase())}
           className={styles.detailOtherPerkGroupHeaderCount}
           data-testid="detail-other-perk-group-section-count"
@@ -2824,6 +2830,7 @@ function BackgroundFitRareOtherPerkGroupList({
             {rareOtherPerkGroupsHeading}
           </span>
           <span
+            role="img"
             aria-label={formatNativePerkGroupCount(otherPerkGroups.length, 'rare')}
             className={styles.detailOtherPerkGroupHeaderCount}
             data-testid="detail-rare-other-perk-groups-count"
@@ -2976,6 +2983,7 @@ function BackgroundDetail({
             ))}
             {veteranPerkLevelIntervalBadges.map((badge) => (
               <span
+                role="img"
                 aria-label={`${badge.label} veteran perk interval`}
                 className={styles.detailBadge}
                 data-testid="detail-background-veteran-perk-badge"

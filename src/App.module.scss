@@ -1,6 +1,25 @@
 @use './styles/mixins' as *;
 
 @layer layout {
+  .mountPoint {
+    display: contents;
+  }
+
+  .skipLink {
+    position: fixed;
+    top: var(--space-md);
+    left: var(--space-md);
+    z-index: var(--z-index-modal);
+    transform: translateY(calc(-100% - var(--space-xl)));
+    padding: var(--space-md) var(--space-xl);
+    color: var(--text-primary);
+    background: var(--surface-overlay);
+
+    &:focus {
+      transform: none;
+    }
+  }
+
   .appShell {
     position: relative;
     display: flex;
@@ -232,6 +251,10 @@
     .appShell {
       gap: 0.6rem;
       padding: var(--primitive-length-0-65rem);
+    }
+
+    [aria-busy='true'] .workspace {
+      --workspace-background-fit-column: var(--rail-button-thickness);
     }
 
     .workspace {

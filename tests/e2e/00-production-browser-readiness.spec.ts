@@ -27,10 +27,13 @@ for (const [name, path] of [
       await allowed
       await route.continue()
     })
+    const heading = page.getByRole('heading', { name: 'Build planner', level: 1 })
+    let originalHeading
     const trigger = page.getByRole('button', { name: 'Saved builds', exact: true })
     try {
       await page.goto(path, { waitUntil: 'domcontentloaded' })
-      await expect(page.getByRole('heading', { name: 'Build planner', level: 1 })).toBeVisible()
+      await expect(heading).toBeVisible()
+      originalHeading = await heading.elementHandle()
       await expect(trigger).toBeDisabled()
       await expect(
         page.getByRole('link', {
@@ -41,6 +44,9 @@ for (const [name, path] of [
       resumeHydration()
     }
     await expect(trigger).toBeEnabled()
+    expect(await originalHeading?.evaluate((node) => node === document.querySelector('h1'))).toBe(
+      true,
+    )
     await trigger.click()
     await expect(page.getByRole('dialog', { name: 'Saved builds' })).toBeVisible()
   })

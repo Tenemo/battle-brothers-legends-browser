@@ -3,57 +3,44 @@ import { flushSync } from 'react-dom'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.scss'
 import './styles/tokens.scss'
-import App from './App.tsx'
+import App, { PlannerHeader } from './App'
+import { PlannerExperience } from './PlannerExperience'
 
-const rootElement = document.getElementById('root')!
-const documentElement = document.documentElement
-const shouldRevealClientRenderedRoot = documentElement.dataset.battleBrothersClientRender === 'true'
-const app = (
-  <StrictMode>
-    <App />
-  </StrictMode>
-)
+const root = document.getElementById('root')!
+const header = document.getElementById('planner-header-root')
+const planner = document.getElementById('planner-content-root')
 
-function markClientRenderedRootReady() {
-  if (!shouldRevealClientRenderedRoot) {
-    return
+if (header && planner) {
+  const isSharedBuild = document.documentElement.dataset.battleBrothersClientRender === 'true'
+  // Only release controls that were enabled when the static shell was generated.
+  for (const control of root.querySelectorAll('[data-startup-disabled]')) {
+    control.removeAttribute('disabled')
+    control.removeAttribute('data-startup-disabled')
   }
-
-  documentElement.dataset.battleBrothersClientRenderReady = 'true'
-  delete documentElement.dataset.battleBrothersStaticShellReady
-}
-
-if (rootElement.hasChildNodes() && !shouldRevealClientRenderedRoot) {
-  hydrateRoot(rootElement, app)
+  flushSync(() => {
+    hydrateRoot(
+      header,
+      <StrictMode>
+        <PlannerHeader />
+      </StrictMode>,
+      { identifierPrefix: 'header-' },
+    )
+    const content = (
+      <StrictMode>
+        <PlannerExperience />
+      </StrictMode>
+    )
+    if (isSharedBuild) createRoot(planner, { identifierPrefix: 'planner-' }).render(content)
+    else hydrateRoot(planner, content, { identifierPrefix: 'planner-' })
+  })
+  document.documentElement.dataset.battleBrothersClientRenderReady = 'true'
+  delete document.documentElement.dataset.battleBrothersStaticShellReady
+  root.removeAttribute('aria-busy')
+  performance.mark('planner-controls-ready')
 } else {
-  const shouldReplaceStaticShell = shouldRevealClientRenderedRoot && rootElement.hasChildNodes()
-  const renderContainer = shouldReplaceStaticShell ? document.createElement('div') : rootElement
-
-  if (shouldReplaceStaticShell) {
-    renderContainer.style.position = 'absolute'
-    renderContainer.style.inset = '0'
-    renderContainer.style.width = '100%'
-    renderContainer.style.visibility = 'hidden'
-    rootElement.append(renderContainer)
-  }
-
-  const root = createRoot(renderContainer)
-
-  if (shouldRevealClientRenderedRoot) {
-    flushSync(() => {
-      root.render(app)
-    })
-
-    if (shouldReplaceStaticShell) {
-      renderContainer.style.visibility = ''
-      rootElement.replaceChildren(renderContainer)
-      renderContainer.style.position = ''
-      renderContainer.style.inset = ''
-      renderContainer.style.width = ''
-    }
-  } else {
-    root.render(app)
-  }
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
 }
-
-markClientRenderedRootReady()

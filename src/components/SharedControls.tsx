@@ -66,7 +66,7 @@ export function ClearableSearchField({
           </button>
         ) : null}
         {trailingControl ? (
-          <span className={styles.searchTrailingControl}>{trailingControl}</span>
+          <div className={styles.searchTrailingControl}>{trailingControl}</div>
         ) : null}
       </div>
     </div>

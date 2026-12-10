@@ -3,6 +3,8 @@ allowBuilds:
   esbuild: true
   netlify-cli: false
   sharp: true
+  # The validator JAR is bundled. Verification uses the installed JDK.
+  vnu-jar: false
   unix-dgram: false
 minimumReleaseAgeStrict: true
 # Exact versions reviewed for this dependency update; future fresh releases require approval.
