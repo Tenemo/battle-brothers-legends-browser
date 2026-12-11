@@ -471,12 +471,14 @@ export function BackgroundFitPanel({
         tabIndex={-1}
         aria-label="Background fit"
         className={styles.backgroundFitPanel}
+        data-planner-blank-space=""
         data-expanded={isExpanded}
         data-testid="background-fit-panel"
       >
         <div
           aria-hidden={!isExpanded}
           className={styles.backgroundFitPanelBody}
+          data-planner-blank-space=""
           data-testid="background-fit-panel-content"
           inert={isExpanded ? undefined : true}
         >
@@ -539,6 +541,7 @@ export function BackgroundFitPanel({
                   ? createPortal(
                       <div
                         aria-label="Background filters"
+                        data-planner-filter-popover=""
                         className={joinClassNames(
                           sharedStyles.filterPopover,
                           styles.backgroundFitFilterPopover,
@@ -695,7 +698,7 @@ export function BackgroundFitPanel({
               </div>
             </div>
           ) : !hasPickedPerks || hasSupportedBackgroundFitTargets ? null : (
-            <div className={styles.backgroundFitEmptyState}>
+            <div className={styles.backgroundFitEmptyState} data-planner-blank-space="">
               <p className={styles.backgroundFitSummaryCopy}>
                 {hasUnsupportedBackgroundFitTargets
                   ? 'This build only contains unsupported categories for dynamic background perk groups.'
@@ -747,6 +750,7 @@ export function BackgroundFitPanel({
             <div
               aria-hidden={!isExpanded}
               className={joinClassNames(styles.backgroundFitResultsScroll, 'app-scrollbar')}
+              data-planner-blank-space=""
               data-scroll-container="true"
               data-testid="background-fit-panel-body"
               onScrollCapture={() => {
@@ -757,7 +761,7 @@ export function BackgroundFitPanel({
               }}
             >
               {backgroundFitErrorMessage !== null ? (
-                <div className={styles.backgroundFitEmptyState}>
+                <div className={styles.backgroundFitEmptyState} data-planner-blank-space="">
                   <p className={styles.backgroundFitSummaryCopy}>{backgroundFitErrorMessage}</p>
                 </div>
               ) : isExpanded && !hasPickedPerks && isLoadingBackgroundFitView ? (
@@ -765,7 +769,7 @@ export function BackgroundFitPanel({
                   Loading backgrounds…
                 </p>
               ) : isLoadingBackgroundFitView || backgroundFitView === null ? null : (
-                <div className={styles.backgroundFitEmptyState}>
+                <div className={styles.backgroundFitEmptyState} data-planner-blank-space="">
                   <p className={styles.backgroundFitSummaryCopy}>
                     No backgrounds match {backgroundFitEmptyResultTarget}.
                   </p>

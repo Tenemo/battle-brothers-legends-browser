@@ -250,17 +250,22 @@ export function BuildPlanner({
       <section
         aria-label="Build planner"
         className={styles.buildPlanner}
+        data-planner-blank-space=""
         data-background-fit-search-active={hasActiveBackgroundFitSearch}
         data-has-picked-perks={hasPickedPerks}
         data-scroll-constrained={isPlannerScrollConstrained}
       >
         {availabilityNotice}
-        <div className={styles.buildPlannerHeader} data-testid="build-planner-header">
+        <div
+          className={styles.buildPlannerHeader}
+          data-planner-blank-space=""
+          data-testid="build-planner-header"
+        >
           <div className={styles.buildPlannerTitleRow}>
             {hasPickedPerks ? <BuildPlannerInfoButton /> : null}
             <BuildPlannerRequirementLegend />
           </div>
-          <div className={styles.buildPlannerActions}>
+          <div className={styles.buildPlannerActions} data-planner-blank-space="">
             <p className={styles.buildPlannerCount} data-testid="build-planner-count">
               {!hasPickedPerks
                 ? 'No perks picked yet.'

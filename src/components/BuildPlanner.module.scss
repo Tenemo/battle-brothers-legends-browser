@@ -518,11 +518,6 @@
       color: #b6aca0;
       box-shadow: none;
 
-      &[data-selected='true']::before {
-        opacity: 0.55;
-        filter: grayscale(0.85);
-      }
-
       &[data-selected='true'] {
         background: var(--surface-planner-optional-active);
       }
@@ -750,10 +745,6 @@
       @include highlighted-planner-card;
     }
 
-    &[data-selected-highlighted='true'] {
-      @include active-corner-ornaments;
-    }
-
     &[data-wide='true'] {
       flex: 1 1 100%;
       width: 100%;
@@ -869,10 +860,6 @@
         border-color: var(--border-strong);
         box-shadow: var(--shadow-planner-option);
       }
-    }
-
-    &[data-selected-highlighted='true'] {
-      @include active-corner-ornaments(0, var(--primitive-length-0-98rem));
     }
   }
 

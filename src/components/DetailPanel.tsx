@@ -213,10 +213,16 @@ export function DetailPanel({
   }
 
   return (
-    <aside aria-label="Details" className={styles.detailPanel} data-testid="detail-panel">
+    <aside
+      aria-label="Details"
+      className={styles.detailPanel}
+      data-planner-blank-space=""
+      data-testid="detail-panel"
+    >
       <div
         aria-live="polite"
         className={joinClassNames(styles.detailPanelBody, 'app-scrollbar')}
+        data-planner-blank-space=""
         data-scroll-container="true"
         data-testid="detail-panel-body"
       >
@@ -239,7 +245,11 @@ export function DetailPanel({
             supportedBuildTargetPerkGroups={supportedBuildTargetPerkGroups}
           />
         ) : selectedPerk === null ? (
-          <div className={sharedStyles.emptyState} data-testid="empty-state">
+          <div
+            className={sharedStyles.emptyState}
+            data-planner-blank-space=""
+            data-testid="empty-state"
+          >
             <h2>Select a perk or background</h2>
             <p>Pick any perk or background to inspect its details.</p>
           </div>

@@ -327,7 +327,7 @@ export function usePerkFilters({ allPerks, initialUrlState }: UsePerkFiltersOpti
     displayedCategoryNames,
     displayedPerkGroupOptionsByCategory,
     expandedCategoryNames,
-    inspectPerkGroup(categoryName: string, perkGroupId: string) {
+    togglePlannerPerkGroup(categoryName: string, perkGroupId: string) {
       setQuery('')
       selectPerkGroup(
         isSelectedPerkGroup(categoryName, perkGroupId) ? null : { categoryName, perkGroupId },

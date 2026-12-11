@@ -372,6 +372,7 @@ export function BuildPlannerBoard({
     <div
       className={joinClassNames(styles.plannerBoard, 'app-scrollbar')}
       data-planner-board="true"
+      data-planner-blank-space=""
       data-scroll-container="true"
       data-testid="planner-board"
       onScrollCapture={() => {
@@ -380,9 +381,10 @@ export function BuildPlannerBoard({
       }}
       ref={plannerBoardRef}
     >
-      <div className={styles.plannerRow} data-testid="planner-row">
+      <div className={styles.plannerRow} data-planner-blank-space="" data-testid="planner-row">
         <div
           className={styles.plannerRowLabelStack}
+          data-planner-blank-space=""
           data-has-collapsed-section={
             shouldShowSharedCollapsedToggleWithPerks || shouldShowIndividualCollapsedToggleWithPerks
           }
@@ -409,10 +411,11 @@ export function BuildPlannerBoard({
             />
           ) : null}
         </div>
-        <div className={styles.plannerTrackScroll}>
+        <div className={styles.plannerTrackScroll} data-planner-blank-space="">
           <div
             className={joinClassNames(styles.plannerTrack, styles.plannerTrackPerks)}
             data-planner-collection="picked-perks"
+            data-planner-blank-space=""
             data-testid="build-perks-bar"
           >
             {hasPickedPerks ? (
@@ -565,6 +568,7 @@ export function BuildPlannerBoard({
             ) : (
               <div
                 className={joinClassNames(styles.plannerSlot, styles.plannerSlotPlaceholder)}
+                data-planner-blank-space=""
                 data-placeholder="true"
               >
                 <div className={styles.plannerSlotCopy}>
@@ -581,9 +585,10 @@ export function BuildPlannerBoard({
       </div>
 
       {isSharedPerkGroupsSectionExpanded ? (
-        <div className={styles.plannerRow} data-testid="planner-row">
+        <div className={styles.plannerRow} data-planner-blank-space="" data-testid="planner-row">
           <div
             className={styles.plannerRowLabelStack}
+            data-planner-blank-space=""
             data-has-collapsed-section={shouldShowIndividualCollapsedToggleWithShared}
           >
             <PlannerSectionToggle
@@ -607,12 +612,17 @@ export function BuildPlannerBoard({
           <div
             aria-label="Perk groups for 2+ perks"
             className={styles.plannerSection}
+            data-planner-blank-space=""
             data-testid="build-shared-groups-list"
             id={sharedPerkGroupsSectionId}
             role="region"
           >
             {sharedPerkGroups.length > 0 ? (
-              <div className={styles.plannerGroupList} data-planner-collection="shared-groups">
+              <div
+                className={styles.plannerGroupList}
+                data-planner-blank-space=""
+                data-planner-collection="shared-groups"
+              >
                 {sharedPerkGroups.map((sharedPerkGroup) =>
                   shouldRenderPerkGroupCards
                     ? renderPlannerGroupCard({
@@ -628,7 +638,7 @@ export function BuildPlannerBoard({
                 )}
               </div>
             ) : (
-              <div className={styles.plannerSectionPlaceholder}>
+              <div className={styles.plannerSectionPlaceholder} data-planner-blank-space="">
                 <strong className={styles.plannerSlotName}>
                   Perk groups covering 2 or more picked perks will appear here
                 </strong>
@@ -643,6 +653,7 @@ export function BuildPlannerBoard({
       ) : (
         <div
           className={styles.plannerSection}
+          data-planner-blank-space=""
           data-testid="build-shared-groups-list"
           hidden
           id={sharedPerkGroupsSectionId}
@@ -650,8 +661,8 @@ export function BuildPlannerBoard({
       )}
 
       {isIndividualPerkGroupsSectionExpanded ? (
-        <div className={styles.plannerRow} data-testid="planner-row">
-          <div className={styles.plannerRowLabelStack}>
+        <div className={styles.plannerRow} data-planner-blank-space="" data-testid="planner-row">
+          <div className={styles.plannerRowLabelStack} data-planner-blank-space="">
             <PlannerSectionToggle
               buttonId={individualPerkGroupsToggleId}
               controlledSectionId={individualPerkGroupsSectionId}
@@ -663,6 +674,7 @@ export function BuildPlannerBoard({
           <div
             aria-label="Perk groups for individual perks"
             className={styles.plannerSection}
+            data-planner-blank-space=""
             data-testid="build-individual-groups-list"
             id={individualPerkGroupsSectionId}
             role="region"
@@ -671,6 +683,7 @@ export function BuildPlannerBoard({
               hasIndividualPerkGroups ? (
                 <div
                   className={styles.plannerGroupList}
+                  data-planner-blank-space=""
                   data-planner-collection="individual-groups"
                 >
                   {individualPerkGroups.map((individualPerkGroup) =>
@@ -688,7 +701,7 @@ export function BuildPlannerBoard({
                   )}
                 </div>
               ) : (
-                <div className={styles.plannerSectionPlaceholder}>
+                <div className={styles.plannerSectionPlaceholder} data-planner-blank-space="">
                   <strong className={styles.plannerSlotName}>
                     This build has no individual-only perk groups
                   </strong>
@@ -699,7 +712,7 @@ export function BuildPlannerBoard({
                 </div>
               )
             ) : (
-              <div className={styles.plannerSectionPlaceholder}>
+              <div className={styles.plannerSectionPlaceholder} data-planner-blank-space="">
                 <strong className={styles.plannerSlotName}>
                   Individual perk groups will appear here
                 </strong>
@@ -713,6 +726,7 @@ export function BuildPlannerBoard({
       ) : (
         <div
           className={styles.plannerSection}
+          data-planner-blank-space=""
           data-testid="build-individual-groups-list"
           hidden
           id={individualPerkGroupsSectionId}

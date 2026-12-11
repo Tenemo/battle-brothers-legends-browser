@@ -114,6 +114,7 @@ export function CategorySidebar({
     <aside
       aria-label="Perk categories"
       className={styles.sidebar}
+      data-planner-blank-space=""
       data-expanded={isExpanded}
       data-testid="category-sidebar"
     >
@@ -138,6 +139,7 @@ export function CategorySidebar({
       <div
         aria-hidden={!isExpanded}
         className={joinClassNames(styles.sidebarBody, 'app-scrollbar')}
+        data-planner-blank-space=""
         data-scroll-container="true"
         data-testid="category-sidebar-body"
         inert={isExpanded ? undefined : true}
@@ -263,7 +265,7 @@ export function CategorySidebar({
               </div>
 
               {isCategoryExpanded ? (
-                <div className={styles.perkGroupPanel}>
+                <div className={styles.perkGroupPanel} data-planner-blank-space="">
                   <p className={styles.perkGroupHeading} data-testid="perk-group-heading">
                     Perk groups
                   </p>

@@ -186,6 +186,41 @@ test('leaves no category selected when deselecting a scoped perk group from an e
   await expect.poll(() => new URL(page.url()).searchParams.get('group-weapon')).toBeNull()
 })
 
+test('keeps Bard results and the inspected perk when revisiting a group from a placement', async ({
+  page,
+}) => {
+  await gotoBuildPlannerUrl(
+    page,
+    '/?build=Manipulative&detail=perk&perk=Manipulative&category=Magic&group-magic=Bard',
+  )
+  const result = getResultsList(page)
+    .getByTestId('perk-row')
+    .filter({
+      has: page.getByRole('button', { name: 'Inspect Manipulative', exact: true }),
+    })
+  const detail = page.getByTestId('detail-panel')
+  const groupButton = (group: string) => ({ name: 'Select perk group ' + group, exact: true })
+  const bard = result.getByRole('button', groupButton('Bard'))
+  const detailBard = detail.getByRole('button', groupButton('Bard'))
+  const initialUrl = page.url()
+  const initialHistoryLength = await page.evaluate(() => history.length)
+  await bard.click()
+  await expect(getSidebarPerkGroupButton(page, 'Bard')).toHaveAttribute('aria-pressed', 'true')
+  await detailBard.press('Enter')
+  // On phones, moving focus to the detail panel can take the window-scrolled results offscreen.
+  await page.getByLabel('Search perks').scrollIntoViewIfNeeded()
+  await expect(
+    getResultsList(page).getByRole('button', { name: 'Inspect Cheer on', exact: true }),
+  ).toBeVisible()
+  await expect(page).toHaveURL(initialUrl)
+  expect(await page.evaluate(() => history.length)).toBe(initialHistoryLength)
+  await result.getByRole('button', groupButton('Illusion')).click()
+  await expect(getSidebarPerkGroupButton(page, 'Illusion')).toHaveAttribute('aria-pressed', 'true')
+  await detailBard.click()
+  await expect(page).toHaveURL(initialUrl)
+  await expect(detail.getByRole('heading', { name: 'Manipulative', exact: true })).toBeVisible()
+})
+
 test('resets the perk result scroll when category filters change', async ({ page }) => {
   await gotoBuildPlanner(page, { height: 768, width: 1366 })
 
