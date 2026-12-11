@@ -34,6 +34,7 @@ import { normalizeBackgroundVeteranPerkLevelIntervals } from './lib/background-v
 import { copyBuildShareUrl, useBuildShareLink } from './lib/use-build-share-link'
 import { useBackgroundFitView } from './lib/use-background-fit-view'
 import { usePerkFilters } from './lib/use-perk-filters'
+import { useEmptyPlannerClick } from './lib/use-empty-planner-click'
 import { usePickedBuild } from './lib/use-picked-build'
 import {
   useBuildPlannerUrlSync,
@@ -96,7 +97,7 @@ export function PlannerExperience() {
     displayedCategoryNames,
     displayedPerkGroupOptionsByCategory,
     expandedCategoryNames,
-    inspectPerkGroup,
+    togglePlannerPerkGroup,
     perkResultListScrollResetKey,
     query,
     resetCategoryPerkGroups,
@@ -511,10 +512,20 @@ export function PlannerExperience() {
     return activeDetailSelection.type === 'perk' && selectedPerkId === perkId
   }
 
-  function clearSelectedPerkFromDetailPanel() {
+  function clearDetailSelection() {
     setSelectedPerkId(null)
     setActiveDetailSelection({ type: 'perk' })
   }
+
+  useEmptyPlannerClick(
+    detailSelection.type !== 'none' || categoryFilterMode === 'selection',
+    () => {
+      requestNextUrlHistoryEntry()
+      clearDetailSelection()
+      if (categoryFilterMode === 'selection') clearCategoryFilterSelection('all')
+      clearAllHover()
+    },
+  )
 
   function handleClearCategorySelection() {
     requestNextUrlHistoryEntry()
@@ -538,7 +549,7 @@ export function PlannerExperience() {
     requestNextUrlHistoryEntry()
 
     if (isPerkSelectedInDetailPanel(perkId)) {
-      clearSelectedPerkFromDetailPanel()
+      clearDetailSelection()
       return
     }
 
@@ -781,7 +792,7 @@ export function PlannerExperience() {
 
     if (shouldDeselectPerk) {
       startTransition(() => {
-        clearSelectedPerkFromDetailPanel()
+        clearDetailSelection()
       })
       return
     }
@@ -803,16 +814,26 @@ export function PlannerExperience() {
   }
 
   function handleInspectPerkGroup(categoryName: string, perkGroupId: string) {
+    const groups = selectedPerkGroupIdsByCategory[categoryName]
+    if (
+      selectedCategoryNames.length === 1 &&
+      selectedCategoryNames[0] === categoryName &&
+      groups?.length === 1 &&
+      groups[0] === perkGroupId
+    )
+      return
+
     requestNextUrlHistoryEntry()
     startTransition(() => {
-      inspectPerkGroup(categoryName, perkGroupId)
+      setPerkSearchQuery('')
+      selectPerkGroup({ categoryName, perkGroupId })
     })
   }
 
   function handleSelectBuildPlannerPerkGroup(categoryName: string, perkGroupId: string) {
     requestNextUrlHistoryEntry()
     startTransition(() => {
-      inspectPerkGroup(categoryName, perkGroupId)
+      togglePlannerPerkGroup(categoryName, perkGroupId)
     })
   }
 
@@ -902,6 +923,7 @@ export function PlannerExperience() {
 
       <main
         id="main-content"
+        data-planner-blank-space=""
         tabIndex={-1}
         className={styles.workspace}
         data-background-fit-collapsed={!isBackgroundFitPanelExpanded}
@@ -948,7 +970,11 @@ export function PlannerExperience() {
           groupedBackgroundSources={groupedBackgroundSources}
           mustHavePickedPerkIds={mustHavePickedPerkIds}
           onAddPerkToBuild={handleAddPickedPerk}
-          onInspectPerk={handleInspectPlannerPerk}
+          onInspectPerk={(perkId, perkGroupSelection) => {
+            if (!isPerkSelectedInDetailPanel(perkId)) {
+              handleInspectPlannerPerk(perkId, perkGroupSelection)
+            }
+          }}
           onInspectPerkGroup={handleInspectPerkGroup}
           onNavigateDetailHistory={handleNavigateDetailHistory}
           onRemovePerkFromBuild={handleRemovePickedPerk}

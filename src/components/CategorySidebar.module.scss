@@ -104,18 +104,11 @@
     }
 
     &:hover,
-    &[data-highlighted='true'] {
-      border-color: var(--accent-color);
-      background: var(--button-background-active);
-      color: var(--text-primary);
-    }
-
+    &[data-highlighted='true'],
     &[aria-pressed='true'] {
       border-color: var(--accent-color);
       background: var(--button-background-active);
       color: var(--text-primary);
-
-      @include active-corner-ornaments(0, var(--primitive-length-0-9rem));
     }
   }
 
@@ -148,18 +141,11 @@
 
     @include control-transition;
 
-    &[data-highlighted='true'] {
-      border-color: var(--accent-color);
-      background: var(--button-background-active);
-      color: var(--text-primary);
-    }
-
+    &[data-highlighted='true'],
     &[data-selected='true'] {
       border-color: var(--accent-color);
       background: var(--button-background-active);
       color: var(--text-primary);
-
-      @include active-corner-ornaments(0, var(--primitive-length-0-9rem));
     }
   }
 

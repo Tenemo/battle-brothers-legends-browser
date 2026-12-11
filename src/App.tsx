@@ -29,11 +29,11 @@ export function PlannerHeader() {
 
 export function AppFrame({ header, planner }: { header: ReactNode; planner: ReactNode }) {
   return (
-    <div className={styles.appShell} data-testid="app-shell">
-      <a className={styles.skipLink} href="#main-content">
+    <div className={styles.appShell} data-planner-blank-space="" data-testid="app-shell">
+      <a className={styles.skipLink} href="#main-content" tabIndex={0}>
         Skip to main content
       </a>
-      <a className={styles.skipLink} href="#background-rankings">
+      <a className={styles.skipLink} href="#background-rankings" tabIndex={0}>
         Skip to background rankings
       </a>
       <div className={styles.backgroundRunes} aria-hidden="true" />

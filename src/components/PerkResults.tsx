@@ -397,7 +397,12 @@ export function PerkResults({
     shouldIncludeOriginPerkGroups || shouldIncludeAncientScrollPerkGroups
   const emptyPerkResults = useMemo(
     () => (
-      <div className={sharedStyles.emptyState} data-testid="empty-state" role="listitem">
+      <div
+        className={sharedStyles.emptyState}
+        data-planner-blank-space=""
+        data-testid="empty-state"
+        role="listitem"
+      >
         <h2>No perks found</h2>
         <p>Try a broader search or switch the category filters.</p>
       </div>
@@ -526,7 +531,12 @@ export function PerkResults({
   }, [perkResultListScrollResetKey, visiblePerkResultSetKey])
 
   return (
-    <section className={styles.resultsPanel} aria-label="Perk results" data-testid="results-panel">
+    <section
+      className={styles.resultsPanel}
+      data-planner-blank-space=""
+      aria-label="Perk results"
+      data-testid="results-panel"
+    >
       <div className={styles.toolbar}>
         <ClearableSearchField
           clearLabel="Clear perk search"
@@ -573,6 +583,7 @@ export function PerkResults({
               {isPerkFilterMenuOpen ? (
                 <div
                   aria-label="Perk filters"
+                  data-planner-filter-popover=""
                   className={sharedStyles.filterPopover}
                   id={perkFilterMenuId}
                   role="group"

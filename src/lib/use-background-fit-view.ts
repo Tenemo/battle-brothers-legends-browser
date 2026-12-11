@@ -40,7 +40,10 @@ type BackgroundFitSnapshot = {
 type BackgroundFitSnapshotStore = {
   getSnapshot: () => BackgroundFitSnapshot
   subscribe: (listener: () => void) => () => void
-  update: (updater: (snapshot: BackgroundFitSnapshot) => BackgroundFitSnapshot) => void
+  update: (
+    updater: (snapshot: BackgroundFitSnapshot) => BackgroundFitSnapshot,
+    notification?: 'immediate' | 'idle',
+  ) => void
 }
 
 type UseBackgroundFitViewOptions = {
@@ -153,7 +156,7 @@ function createBackgroundFitSnapshotStore(): BackgroundFitSnapshotStore {
         listeners.delete(listener)
       }
     },
-    update(updater) {
+    update(updater, notification = 'immediate') {
       const nextSnapshot = updater(snapshot)
 
       if (nextSnapshot === snapshot) {
@@ -162,7 +165,12 @@ function createBackgroundFitSnapshotStore(): BackgroundFitSnapshotStore {
 
       snapshot = nextSnapshot
 
-      scheduleListenerNotification()
+      if (notification === 'idle') {
+        scheduleListenerNotification()
+      } else {
+        cancelScheduledNotification?.()
+        notifyListeners()
+      }
     },
   }
 }
@@ -306,17 +314,20 @@ export function useBackgroundFitView({
 
           backgroundFitProgressByViewKey.set(backgroundFitViewKey, progress)
 
-          backgroundFitSnapshotStore.update((snapshot) => ({
-            ...snapshot,
-            backgroundFitPartialViewState: {
-              key: backgroundFitViewKey,
-              view,
-            },
-            backgroundFitProgressState: {
-              key: backgroundFitViewKey,
-              progress,
-            },
-          }))
+          backgroundFitSnapshotStore.update(
+            (snapshot) => ({
+              ...snapshot,
+              backgroundFitPartialViewState: {
+                key: backgroundFitViewKey,
+                view,
+              },
+              backgroundFitProgressState: {
+                key: backgroundFitViewKey,
+                progress,
+              },
+            }),
+            'idle',
+          )
         },
         onProgress(progress) {
           if (isCancelled || latestBackgroundFitRequestIdRef.current !== requestId) {
@@ -325,13 +336,16 @@ export function useBackgroundFitView({
 
           backgroundFitProgressByViewKey.set(backgroundFitViewKey, progress)
 
-          backgroundFitSnapshotStore.update((snapshot) => ({
-            ...snapshot,
-            backgroundFitProgressState: {
-              key: backgroundFitViewKey,
-              progress,
-            },
-          }))
+          backgroundFitSnapshotStore.update(
+            (snapshot) => ({
+              ...snapshot,
+              backgroundFitProgressState: {
+                key: backgroundFitViewKey,
+                progress,
+              },
+            }),
+            'idle',
+          )
         },
       },
     )

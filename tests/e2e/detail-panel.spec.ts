@@ -92,6 +92,38 @@ test('starts with an empty detail panel until a perk or background is selected',
   await expectSearchParam(page, 'category', null)
 })
 
+test('keeps Versatile open when its own placement pill is activated', async ({
+  page,
+  hasTouch,
+}) => {
+  await gotoBuildPlannerUrl(
+    page,
+    '/?detail=perk&perk=Versatile&category=Weapon&group-weapon=Throwing',
+  )
+  const detail = getDetailPanel(page)
+  const heading = detail.getByRole('heading', { name: 'Versatile', exact: true })
+  const pill = detail.getByRole('button', { name: 'Versatile', exact: true })
+  await expect(heading).toBeVisible()
+  const initialUrl = page.url()
+  const initialHistoryLength = await page.evaluate(() => history.length)
+  if (hasTouch) {
+    await pill.tap()
+  } else {
+    await pill.hover()
+    await expect(page.getByTestId('build-perk-tooltip')).toBeVisible()
+    await pill.click()
+  }
+  await page.getByLabel('Search perks').click()
+  await expect(heading).toBeVisible()
+  await pill.press('Enter')
+  await expect(heading).toBeVisible()
+  await expect(page).toHaveURL(initialUrl)
+  expect(await page.evaluate(() => history.length)).toBe(initialHistoryLength)
+  await detail.getByRole('button', { name: 'Add Versatile to build', exact: true }).click()
+  await expect(page.getByTestId('planner-slot-perk')).toHaveText('Versatile')
+  await expect(heading).toBeVisible()
+})
+
 test('deselects an inspected result perk when it is clicked again', async ({ page }) => {
   await gotoBuildPlanner(page)
 
@@ -114,6 +146,107 @@ test('deselects an inspected result perk when it is clicked again', async ({ pag
   ).toBeVisible()
   await expect(selectedResultRows).toHaveCount(0)
   await expectSearchParam(page, 'detail', null)
+})
+
+test('blank space clears inspected perks and group selections while preserving the build and search', async ({
+  page,
+}) => {
+  await gotoBuildPlannerUrl(
+    page,
+    '/?build=Net+Mastery&optional=Net+Mastery&detail=perk&perk=Net+Mastery&category=Class&group-class=Nets&search=Net',
+    { width: 1920, height: 1080 },
+  )
+  const bar = page.getByTestId('build-perks-bar')
+  const tile = bar.getByTestId('planner-slot-perk')
+  await expect(tile).toHaveAttribute('data-selected', 'true')
+  const blank = { x: 360, y: 12 }
+  await bar.click({ position: blank })
+  await expect(
+    getDetailPanel(page).getByRole('heading', { name: 'Select a perk or background' }),
+  ).toBeVisible()
+  await expect(tile).toHaveAttribute('data-selected', 'false')
+  await expect(tile).toHaveAttribute('data-requirement', 'optional')
+  await expectSearchParam(page, 'detail', null)
+  await expectSearchParam(page, 'group-class', null)
+  await expect(page.getByLabel('Search perks')).toHaveValue('Net')
+  const historyLength = await page.evaluate(() => history.length)
+  await bar.click({ position: blank })
+  expect(await page.evaluate(() => history.length)).toBe(historyLength)
+  await page.goBack()
+  await expect(tile).toHaveAttribute('data-selected', 'true')
+  await expectSearchParam(page, 'group-class', 'Nets')
+})
+
+test('blank space below search results clears a group even with no detail open', async ({
+  page,
+}) => {
+  await gotoBuildPlannerUrl(page, '/?category=Class&group-class=Nets&search=no-such-perk', {
+    width: 1920,
+    height: 1080,
+  })
+  await expect(page.getByText('No perks found', { exact: true })).toBeVisible()
+  await expectSearchParam(page, 'group-class', 'Nets')
+  const results = getResultsList(page)
+  const bounds = await results.boundingBox()
+  if (!bounds) throw new Error('Search results are not visible')
+  await results.click({ position: { x: bounds.width / 2, y: bounds.height - 16 } })
+  await expectSearchParam(page, 'group-class', null)
+  await expect(page.getByLabel('Search perks')).toHaveValue('no-such-perk')
+})
+
+test('controls, dialog dismissal, text, and drags preserve the inspected perk', async ({
+  page,
+}) => {
+  await gotoBuildPlannerUrl(page, '/?detail=perk&perk=Berserk', { width: 1920, height: 1080 })
+  const detail = getDetailPanel(page)
+  const heading = detail.getByRole('heading', { name: 'Berserk', exact: true })
+  await heading.click()
+  const add = detail.getByRole('button', { name: 'Add Berserk as optional', exact: true })
+  await add.locator('svg').click()
+  const bar = page.getByTestId('build-perks-bar')
+  await expect(bar.getByTestId('planner-slot-perk')).toHaveAttribute('data-requirement', 'optional')
+  await page.getByLabel('Search perks').click()
+  await page.getByRole('button', { name: 'Clear build', exact: true }).click()
+  await page.getByRole('button', { name: 'Keep build' }).click()
+  await page.getByRole('button', { name: 'Filter perks' }).click()
+  const checkbox = page.getByTestId('origin-perk-groups-checkbox')
+  await checkbox.locator('..').click()
+  await bar.click({ position: { x: 360, y: 12 } })
+  await expect(checkbox).toBeHidden()
+  await expect(heading).toBeVisible()
+  const bounds = await bar.boundingBox()
+  if (!bounds) throw new Error('Picked perks are not visible')
+  await page.mouse.move(bounds.x + 360, bounds.y + 12)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + 430, bounds.y + 12, { steps: 4 })
+  await page.mouse.up()
+  await expect(heading).toBeVisible()
+  await bar.click({ button: 'right', position: { x: 360, y: 12 } })
+  await expect(heading).toBeVisible()
+  await page.getByLabel('Search perks').fill('Colossus')
+  await page.getByRole('button', { name: 'Inspect Colossus', exact: true }).press('Enter')
+  await expect(detail.getByRole('heading', { name: 'Colossus', exact: true })).toBeVisible()
+})
+
+test('clicking or tapping blank space deselects a background', async ({ page, hasTouch }) => {
+  await gotoBuildPlannerUrl(
+    page,
+    '/?build=Net+Mastery&detail=background&background=background.hunter&background-source=hunter',
+  )
+  await expect(
+    getDetailPanel(page).getByRole('heading', { level: 2, name: /Hunter/i }),
+  ).toBeVisible()
+  const workspace = page
+    .getByTestId('build-shared-groups-list')
+    .locator('[data-planner-blank-space]')
+    .first()
+  const position = { x: 3, y: 3 }
+  if (hasTouch) await workspace.tap({ position })
+  else await workspace.click({ position })
+  await expectSearchParam(page, 'background', null)
+  await expect(
+    getDetailPanel(page).getByRole('heading', { name: 'Select a perk or background' }),
+  ).toBeVisible()
 })
 
 test('groups repeated background sources in the detail panel', async ({ page }) => {
@@ -863,6 +996,8 @@ test('keeps raw perk group flavour strings out of perk detail content', async ({
 
   await civilizationPlacementTile.getByRole('button', { name: 'Select perk group Calm' }).click()
 
-  await expect(page.getByRole('button', { name: 'Enable category Traits' })).toBeVisible()
-  await expect(getSidebarPerkGroupButton(page, 'Calm')).toHaveCount(0)
+  await expect(getSidebarPerkGroupButton(page, 'Calm')).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    getDetailPanel(page).getByRole('heading', { name: 'Clarity', exact: true }),
+  ).toBeVisible()
 })

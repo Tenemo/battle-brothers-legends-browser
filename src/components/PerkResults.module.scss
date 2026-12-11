@@ -194,10 +194,6 @@
       }
     }
 
-    &[data-selected-highlighted='true'] {
-      @include active-corner-ornaments(0, var(--primitive-length-0-9rem));
-    }
-
     &:focus-visible {
       @include focus-ring;
     }

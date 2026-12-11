@@ -22,8 +22,8 @@ export function AppHero({
   repositoryUrl,
 }: AppHeroProps) {
   return (
-    <header className={styles.hero} data-testid="hero">
-      <div className={styles.heroCopy}>
+    <header className={styles.hero} data-planner-blank-space="" data-testid="hero">
+      <div className={styles.heroCopy} data-planner-blank-space="">
         <h1>Build planner</h1>
         <a
           aria-label="Open the Battle Brothers Legends mod repository on GitHub"
@@ -38,7 +38,7 @@ export function AppHero({
           </span>
         </a>
       </div>
-      <div className={styles.heroTopBar}>
+      <div className={styles.heroTopBar} data-planner-blank-space="">
         <div className={styles.heroTopActions}>
           <ProfessionPlanner />
           <dl className={styles.heroMeta} aria-label="Perk catalog summary">

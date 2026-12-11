@@ -505,24 +505,13 @@ test('build planner separates shared and individual perk groups without layout d
     () => plannerGroupCard.evaluate((element) => window.getComputedStyle(element).borderTopColor),
     activePlannerBorderColor,
   )
-  const hoveredGroupCardStyle = await plannerGroupCard.evaluate((element) => {
-    const computedStyle = window.getComputedStyle(element)
-
-    return {
-      backgroundColor: computedStyle.backgroundColor,
-      borderColor: computedStyle.borderTopColor,
-    }
-  })
   await page.mouse.move(1, 1)
   await expect(pickedPerkTile).toHaveAttribute('data-highlighted', 'false')
 
   const hoverMetricsBefore = await pickedPerkTile.evaluate((element) => {
     const tileRectangle = element.getBoundingClientRect()
-    const computedStyle = window.getComputedStyle(element)
 
     return {
-      backgroundColor: computedStyle.backgroundColor,
-      borderColor: computedStyle.borderTopColor,
       tileRectangle: {
         right: tileRectangle.right,
         top: tileRectangle.top,
@@ -562,13 +551,9 @@ test('build planner separates shared and individual perk groups without layout d
   await expect(pickedPerkRemoveControl).toBeVisible()
   await expect(pickedPerkRemoveButton).toBeVisible()
   await pickedPerkRemoveButton.hover()
-  await expect
-    .poll(() =>
-      pickedPerkTile.evaluate((element) => window.getComputedStyle(element).backgroundColor),
-    )
-    .toBe(activePlannerSurfaceColor)
+  await expect(pickedPerkTile).toHaveCSS('background-color', activePlannerSurfaceColor)
   await waitForCssRgbColor(
-    () => pickedPerkTile.evaluate((element) => window.getComputedStyle(element).borderTopColor),
+    () => pickedPerkTile.evaluate((element) => getComputedStyle(element).borderTopColor),
     activePlannerBorderColor,
   )
 
@@ -587,8 +572,7 @@ test('build planner separates shared and individual perk groups without layout d
   })
 
   expect(hoverMetricsAfter.backgroundColor).toBe(activePlannerSurfaceColor)
-  expect(hoverMetricsAfter.backgroundColor).toBe(hoveredGroupCardStyle.backgroundColor)
-  expectCssRgbColorsToMatch(hoverMetricsAfter.borderColor, hoveredGroupCardStyle.borderColor)
+  expectCssRgbColorsToMatch(hoverMetricsAfter.borderColor, activePlannerBorderColor)
   expect(
     Math.abs(hoverMetricsAfter.tileRectangle.top - hoverMetricsBefore.tileRectangle.top),
   ).toBeLessThanOrEqual(1)
@@ -1312,6 +1296,13 @@ test('filters multi-option planner group icons individually', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Disable category Traits' })).toBeVisible()
   await expect(getSidebarPerkGroupButton(page, 'Sturdy')).toHaveAttribute('aria-pressed', 'true')
 
+  for (const selectedControl of [multiOptionGroupCard, sturdyIconButton]) {
+    await expect(selectedControl).toHaveAttribute('data-selected-highlighted', 'true')
+    expect(await selectedControl.evaluate((el) => getComputedStyle(el, '::before').content)).toBe(
+      'none',
+    )
+  }
+
   await searchPerks(page, 'temporary search')
   await heavyArmorIconButton.click()
 
@@ -1559,6 +1550,46 @@ test('keeps picked perk hover from highlighting peer picked perks in the same gr
   await expect(brawnyPickedPerkTile).toHaveAttribute('data-highlighted', 'false')
 })
 
+test('keeps selected corners distinct when a category highlights multiple picked perks', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  const optionalPerk = "Inventor's Armaments"
+  const params = new URLSearchParams({
+    build: ['Net Mastery', 'Dedication', optionalPerk].join(','),
+    optional: optionalPerk,
+    detail: 'perk',
+    perk: optionalPerk,
+  })
+  await gotoBuildPlannerUrl(page, '/?' + params.toString())
+  const tiles = getBuildPerksBar(page).getByTestId('planner-slot-perk')
+  const selected = tiles.filter({ hasText: optionalPerk })
+  const peer = tiles.filter({ hasText: 'Net Mastery' })
+  const decoration = (tile: Locator) =>
+    tile.evaluate((element) => {
+      const style = getComputedStyle(element, '::before')
+      return {
+        hasCorners: style.backgroundImage.includes('radial-gradient'),
+        outline: style.outlineStyle,
+        opacity: style.opacity,
+      }
+    })
+  const selectedDecoration = { hasCorners: true, outline: 'none', opacity: '1' }
+
+  await page.getByRole('button', { name: /^(Enable|Disable) category Class/ }).hover()
+  await expect(peer).toHaveAttribute('data-highlighted', 'true')
+  await expect(selected).toHaveAttribute('data-highlighted', 'true')
+  await expect(selected).toHaveAttribute('data-selected', 'true')
+  await expect.poll(() => decoration(selected)).toEqual(selectedDecoration)
+  expect((await decoration(peer)).hasCorners).toBe(false)
+
+  await peer.getByRole('button', { name: 'Net Mastery, view from build planner' }).click()
+  await page.mouse.move(1, 1)
+  await expect(peer).toHaveAttribute('data-selected', 'true')
+  await expect.poll(() => decoration(peer)).toEqual(selectedDecoration)
+  expect((await decoration(selected)).hasCorners).toBe(false)
+})
+
 test('visually highlights optional picked perks from matching group hover', async ({ page }) => {
   await gotoBuildPlanner(page)
 
@@ -1572,14 +1603,7 @@ test('visually highlights optional picked perks from matching group hover', asyn
     page,
     'var(--surface-result-active)',
   )
-  const activeOptionalPlannerSurfaceColor = await getResolvedCssBackgroundColor(
-    page,
-    'var(--surface-planner-optional-active)',
-  )
-  const activeOptionalPlannerBorderColor = await getResolvedCssBorderColor(
-    page,
-    'var(--border-planner-optional-active)',
-  )
+  const activePlannerBorderColor = await getResolvedCssBorderColor(page, 'var(--border-strong)')
   const buildPerksBar = getBuildPerksBar(page)
   const brawnyPickedPerkTile = buildPerksBar
     .getByTestId('planner-slot-perk')
@@ -1628,20 +1652,19 @@ test('visually highlights optional picked perks from matching group hover', asyn
   await expect(optionalBrawnyPickedPerkTile).toHaveAttribute('data-requirement', 'optional')
   await expect(optionalBrawnyPickedPerkTile).toHaveAttribute('data-highlighted', 'true')
   expect(optionalBrawnyBaseBackgroundColor).not.toBe(activePlannerSurfaceColor)
-  expect(activeOptionalPlannerSurfaceColor).not.toBe(activePlannerSurfaceColor)
   await expect
     .poll(() =>
       optionalBrawnyPickedPerkTile.evaluate(
         (element) => window.getComputedStyle(element).backgroundColor,
       ),
     )
-    .toBe(activeOptionalPlannerSurfaceColor)
+    .toBe(activePlannerSurfaceColor)
   await waitForCssRgbColor(
     () =>
       optionalBrawnyPickedPerkTile.evaluate(
         (element) => window.getComputedStyle(element).borderTopColor,
       ),
-    activeOptionalPlannerBorderColor,
+    activePlannerBorderColor,
   )
 })
 
@@ -2291,6 +2314,8 @@ test('marks picked perks as optional and separates them from must-have perks', a
     (element) => window.getComputedStyle(element).backgroundColor,
   )
   expect(mustHaveLegendBackgroundColor).toBe(mustHaveBackgroundColor)
+  await expect(perfectFocusPickedPerkTile).toHaveCSS('background-image', /linear-gradient/)
+  await expect(mustHaveLegendTile).toHaveCSS('background-image', /linear-gradient/)
   const mustHaveTileDimensions = await perfectFocusPickedPerkTile.evaluate((element) => {
     const rectangle = element.getBoundingClientRect()
     const perkName = element.querySelector('[data-testid="planner-picked-perk-name"]')
@@ -2351,7 +2376,10 @@ test('marks picked perks as optional and separates them from must-have perks', a
   )
 
   expect(optionalBackgroundColor).not.toBe(mustHaveBackgroundColor)
-  expect(optionalBackgroundColor).toContain('26, 26, 26')
+  expectCssRgbColorsToMatch(
+    optionalBackgroundColor,
+    await getResolvedCssBackgroundColor(page, 'var(--surface-planner-optional)'),
+  )
   const optionalLegendBackgroundColor = await optionalLegendTile.evaluate(
     (element) => window.getComputedStyle(element).backgroundColor,
   )
@@ -3017,4 +3045,140 @@ test('keeps the picked count and clear action aligned for dense builds', async (
   expect(
     Math.abs(actionMetrics!.clearButtonCenter - actionMetrics!.countCenter),
   ).toBeLessThanOrEqual(1)
+})
+
+for (const [perk, category, group] of [
+  ['Penance', 'Class', "Cat O' Nine Tails"],
+  ['Adrenaline', 'Traits', 'Fast'],
+]) {
+  test(`keeps the ${group} filter plain in every view of ${perk}`, async ({ page }) => {
+    const params = new URLSearchParams({
+      build: perk,
+      detail: 'perk',
+      perk,
+      category,
+      ['group-' + category.toLowerCase()]: group,
+    })
+    await gotoBuildPlannerUrl(page, '/?' + params)
+    const result = getResultsList(page)
+      .getByTestId('perk-row')
+      .filter({
+        has: page.getByRole('button', { name: 'Inspect ' + perk, exact: true }),
+      })
+    const placement = getDetailPanel(page)
+      .getByTestId('planner-group-card')
+      .filter({
+        has: page.getByRole('button', { name: 'Select perk group ' + group, exact: true }),
+      })
+    const pill = result.getByRole('button', { name: 'Select perk group ' + group, exact: true })
+    const sidebar = page.getByTestId('category-sidebar')
+    const sidebarGroup = getSidebarPerkGroupButton(page, group)
+    const sidebarCategory = sidebar.locator('[data-selected="true"]').filter({
+      has: page.getByRole('button', { name: 'Disable category ' + category }),
+    })
+    await expect(sidebarGroup).toHaveAttribute('aria-pressed', 'true')
+    for (const control of [placement, pill]) {
+      await expect(control).toHaveAttribute('data-selected-highlighted', 'true')
+      await control.hover()
+      expect(await control.evaluate((el) => getComputedStyle(el, '::before').backgroundImage)).toBe(
+        'none',
+      )
+    }
+    for (const control of [sidebarCategory, sidebarGroup]) {
+      expect(await control.evaluate((el) => getComputedStyle(el, '::before').backgroundImage)).toBe(
+        'none',
+      )
+    }
+    for (const control of [result, getBuildPerksBar(page).getByTestId('planner-slot-perk')]) {
+      expect(
+        await control.evaluate((el) => getComputedStyle(el, '::before').backgroundImage),
+      ).toContain('radial-gradient')
+    }
+  })
+}
+
+test('keeps chained picks prominent when inspecting an optional perk', async ({ page }) => {
+  const params = new URLSearchParams({
+    build: "Net Mastery,Inventor's Armaments",
+    optional: "Inventor's Armaments",
+    detail: 'perk',
+    perk: "Inventor's Armaments",
+  })
+  await gotoBuildPlannerUrl(page, '/?' + params)
+  const tiles = getBuildPerksBar(page).getByTestId('planner-slot-perk')
+  const chained = tiles.filter({ hasText: 'Net Mastery' })
+  const optional = tiles.filter({ hasText: "Inventor's Armaments" })
+  await expect(optional).toHaveAttribute('data-selected', 'true')
+  await expect(chained).toHaveCSS('background-image', /linear-gradient/)
+  await expect(optional).toHaveCSS('background-image', 'none')
+  await expect(optional).toHaveCSS(
+    'background-color',
+    await getResolvedCssBackgroundColor(page, '#211e1b'),
+  )
+  await expect(chained.getByTestId('planner-slot-requirement-must-have')).toBeVisible()
+  expect(await chained.evaluate((el) => getComputedStyle(el, '::before').backgroundImage)).toBe(
+    'none',
+  )
+  expect(await optional.evaluate((el) => getComputedStyle(el, '::before').opacity)).toBe('1')
+  const inspect = chained.getByRole('button', { name: 'Net Mastery, view from build planner' })
+  await inspect.focus()
+  await page.keyboard.press('Enter')
+  await expect(chained).toHaveAttribute('data-selected', 'true')
+  expect(
+    await chained.evaluate((el) => getComputedStyle(el, '::before').backgroundImage),
+  ).toContain('gradient')
+  await expect(optional).toHaveCSS(
+    'background-color',
+    await getResolvedCssBackgroundColor(page, '#121110'),
+  )
+})
+
+test('uses the group highlight on matching required and optional picks in a mixed build', async ({
+  page,
+}) => {
+  const params = new URLSearchParams({
+    build:
+      "Net Mastery,Browbeater's Bludgeon,Butchers Fillet,Dedication,Inventor's Armaments,Sleight of Hand",
+    optional: "Inventor's Armaments,Sleight of Hand",
+  })
+  await gotoBuildPlannerUrl(page, '/?' + params, { width: 2560, height: 1313 })
+  const tiles = getBuildPerksBar(page).getByTestId('planner-slot-perk')
+  const groups = getBuildIndividualGroupsList(page)
+  const nets = tiles.filter({ hasText: 'Net Mastery' })
+  const inventor = tiles.filter({ hasText: "Inventor's Armaments" })
+  const activeFill = await getResolvedCssBackgroundColor(page, 'var(--surface-result-active)')
+  const dedication = tiles.filter({ hasText: 'Dedication' })
+  const readHighlight = (tile: Locator) =>
+    tile.evaluate((el) => {
+      const css = getComputedStyle(el)
+      return [
+        css.backgroundColor,
+        css.backgroundImage,
+        css.borderTopColor,
+        css.borderTopWidth,
+        css.boxShadow,
+      ]
+    })
+  await expect(tiles).toHaveCount(6)
+  for (const [name, match] of [
+    ['Nets', nets],
+    ['Inventor', inventor],
+  ] as const) {
+    const button = groups.getByRole('button', { name: 'Select perk group ' + name, exact: true })
+    const group = groups
+      .getByTestId('planner-group-card')
+      .filter({ has: page.getByRole('button', { name: 'Select perk group ' + name, exact: true }) })
+    await button.hover({ position: { x: 50, y: 10 } })
+    await expect(match).toHaveAttribute('data-highlighted', 'true')
+    await expect(group).toHaveCSS('background-color', activeFill)
+    await expect(match).toHaveCSS('background-color', activeFill)
+    await expect(group).toHaveCSS('border-top-width', '1px')
+    await expect(async () => {
+      expect(await readHighlight(match)).toEqual(await readHighlight(group))
+    }).toPass({ timeout: 5000 })
+    await expect(dedication).not.toHaveCSS('background-color', activeFill)
+    await page.mouse.move(1, 1)
+    await expect(match).toHaveAttribute('data-highlighted', 'false')
+    await expect(match).not.toHaveCSS('background-color', activeFill)
+  }
 })

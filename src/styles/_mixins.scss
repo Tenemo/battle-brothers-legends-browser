@@ -66,12 +66,27 @@
 @mixin active-corner-ornaments(
   $inset: 0,
   $size: var(--primitive-length-1-12rem),
-  $thickness: var(--primitive-length-2px)
+  $thickness: var(--primitive-length-2px),
+  $scale: 1.5
 ) {
-  $curl-size: var(--primitive-length-0-98rem);
-  $dot-offset: var(--primitive-length-0-26rem);
-  $dot-size: var(--primitive-length-0-18rem);
-  $flourish-size: var(--primitive-length-0-68rem);
+  $size: calc($size * $scale);
+  $thickness: calc($thickness * $scale);
+  $curl-size: calc(var(--primitive-length-0-98rem) * $scale);
+  $dot-offset: calc(var(--primitive-length-0-26rem) * $scale);
+  $dot-size: calc(var(--primitive-length-0-18rem) * $scale);
+  $flourish-size: calc(var(--primitive-length-0-68rem) * $scale);
+  $curl-stops:
+    transparent calc(var(--primitive-length-0-42rem) * $scale),
+    var(--primitive-color-rgb-221-176-123-alpha-0-9) calc(var(--primitive-length-0-45rem) * $scale),
+    var(--primitive-color-rgb-221-176-123-alpha-0-9) calc(var(--primitive-length-0-5rem) * $scale),
+    transparent calc(var(--primitive-length-0-55rem) * $scale);
+  $flourish-stops:
+    transparent calc(var(--primitive-length-0-24rem) * $scale),
+    var(--primitive-color-rgb-221-176-123-alpha-0-32) calc(var(--primitive-length-0-26rem) * $scale),
+    transparent calc(var(--primitive-length-0-28rem) * $scale);
+  $dot-stops:
+    var(--primitive-color-rgb-221-176-123-alpha-0-9) 0 calc(var(--primitive-length-1px) * $scale),
+    transparent calc(var(--primitive-length-0-14rem) * $scale);
 
   position: relative;
 
@@ -84,136 +99,73 @@
     background:
       linear-gradient(
           90deg,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9),
+          var(--accent-soft) 35%,
           var(--primitive-color-rgb-221-176-123-alpha-0-32)
         )
         top left / $size $thickness no-repeat,
       linear-gradient(
           180deg,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9),
+          var(--accent-soft) 35%,
           var(--primitive-color-rgb-221-176-123-alpha-0-32)
         )
         top left / $thickness $size no-repeat,
       linear-gradient(
           270deg,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9),
+          var(--accent-soft) 35%,
           var(--primitive-color-rgb-221-176-123-alpha-0-32)
         )
         top right / $size $thickness no-repeat,
       linear-gradient(
           180deg,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9),
+          var(--accent-soft) 35%,
           var(--primitive-color-rgb-221-176-123-alpha-0-32)
         )
         top right / $thickness $size no-repeat,
       linear-gradient(
           90deg,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9),
+          var(--accent-soft) 35%,
           var(--primitive-color-rgb-221-176-123-alpha-0-32)
         )
         bottom left / $size $thickness no-repeat,
       linear-gradient(
           0deg,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9),
+          var(--accent-soft) 35%,
           var(--primitive-color-rgb-221-176-123-alpha-0-32)
         )
         bottom left / $thickness $size no-repeat,
       linear-gradient(
           270deg,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9),
+          var(--accent-soft) 35%,
           var(--primitive-color-rgb-221-176-123-alpha-0-32)
         )
         bottom right / $size $thickness no-repeat,
       linear-gradient(
           0deg,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9),
+          var(--accent-soft) 35%,
           var(--primitive-color-rgb-221-176-123-alpha-0-32)
         )
         bottom right / $thickness $size no-repeat,
-      radial-gradient(
-          circle at 0 0,
-          transparent var(--primitive-length-0-34rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) var(--primitive-length-0-36rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) var(--primitive-length-0-38rem),
-          transparent var(--primitive-length-0-42rem)
-        )
-        top left / $curl-size $curl-size no-repeat,
-      radial-gradient(
-          circle at 100% 0,
-          transparent var(--primitive-length-0-34rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) var(--primitive-length-0-36rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) var(--primitive-length-0-38rem),
-          transparent var(--primitive-length-0-42rem)
-        )
-        top right / $curl-size $curl-size no-repeat,
-      radial-gradient(
-          circle at 0 100%,
-          transparent var(--primitive-length-0-34rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) var(--primitive-length-0-36rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) var(--primitive-length-0-38rem),
-          transparent var(--primitive-length-0-42rem)
-        )
-        bottom left / $curl-size $curl-size no-repeat,
-      radial-gradient(
-          circle at 100% 100%,
-          transparent var(--primitive-length-0-34rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) var(--primitive-length-0-36rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) var(--primitive-length-0-38rem),
-          transparent var(--primitive-length-0-42rem)
-        )
-        bottom right / $curl-size $curl-size no-repeat,
-      radial-gradient(
-          circle at 60% 60%,
-          transparent var(--primitive-length-0-24rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-32) var(--primitive-length-0-26rem),
-          transparent var(--primitive-length-0-28rem)
-        )
-        top left / $flourish-size $flourish-size no-repeat,
-      radial-gradient(
-          circle at 40% 60%,
-          transparent var(--primitive-length-0-24rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-32) var(--primitive-length-0-26rem),
-          transparent var(--primitive-length-0-28rem)
-        )
-        top right / $flourish-size $flourish-size no-repeat,
-      radial-gradient(
-          circle at 60% 40%,
-          transparent var(--primitive-length-0-24rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-32) var(--primitive-length-0-26rem),
-          transparent var(--primitive-length-0-28rem)
-        )
-        bottom left / $flourish-size $flourish-size no-repeat,
-      radial-gradient(
-          circle at 40% 40%,
-          transparent var(--primitive-length-0-24rem),
-          var(--primitive-color-rgb-221-176-123-alpha-0-32) var(--primitive-length-0-26rem),
-          transparent var(--primitive-length-0-28rem)
-        )
-        bottom right / $flourish-size $flourish-size no-repeat,
-      radial-gradient(
-          circle,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) 0 var(--primitive-length-1px),
-          transparent var(--primitive-length-0-14rem)
-        )
-        top $dot-offset left $dot-offset / $dot-size $dot-size no-repeat,
-      radial-gradient(
-          circle,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) 0 var(--primitive-length-1px),
-          transparent var(--primitive-length-0-14rem)
-        )
-        top $dot-offset right $dot-offset / $dot-size $dot-size no-repeat,
-      radial-gradient(
-          circle,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) 0 var(--primitive-length-1px),
-          transparent var(--primitive-length-0-14rem)
-        )
-        bottom $dot-offset left $dot-offset / $dot-size $dot-size no-repeat,
-      radial-gradient(
-          circle,
-          var(--primitive-color-rgb-221-176-123-alpha-0-9) 0 var(--primitive-length-1px),
-          transparent var(--primitive-length-0-14rem)
-        )
-        bottom $dot-offset right $dot-offset / $dot-size $dot-size no-repeat;
+      radial-gradient(circle at 0 0, $curl-stops) top left / $curl-size $curl-size no-repeat,
+      radial-gradient(circle at 100% 0, $curl-stops) top right / $curl-size $curl-size no-repeat,
+      radial-gradient(circle at 0 100%, $curl-stops) bottom left / $curl-size $curl-size no-repeat,
+      radial-gradient(circle at 100% 100%, $curl-stops) bottom right / $curl-size $curl-size
+        no-repeat,
+      radial-gradient(circle at 60% 60%, $flourish-stops) top left / $flourish-size $flourish-size
+        no-repeat,
+      radial-gradient(circle at 40% 60%, $flourish-stops) top right / $flourish-size $flourish-size
+        no-repeat,
+      radial-gradient(circle at 60% 40%, $flourish-stops) bottom left / $flourish-size
+        $flourish-size no-repeat,
+      radial-gradient(circle at 40% 40%, $flourish-stops) bottom right / $flourish-size
+        $flourish-size no-repeat,
+      radial-gradient(circle, $dot-stops) top $dot-offset left $dot-offset / $dot-size $dot-size
+        no-repeat,
+      radial-gradient(circle, $dot-stops) top $dot-offset right $dot-offset / $dot-size $dot-size
+        no-repeat,
+      radial-gradient(circle, $dot-stops) bottom $dot-offset left $dot-offset / $dot-size $dot-size
+        no-repeat,
+      radial-gradient(circle, $dot-stops) bottom $dot-offset right $dot-offset / $dot-size $dot-size
+        no-repeat;
     filter: drop-shadow(
       0 0 var(--primitive-length-0-12rem) var(--primitive-color-rgb-204-155-84-alpha-0-18)
     );

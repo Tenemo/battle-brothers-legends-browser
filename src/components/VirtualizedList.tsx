@@ -27,7 +27,13 @@ const VirtualizedListItems = forwardRef<
   ListProps & ContextProp<VirtualizedListContext>
 >(function VirtualizedListItems({ children, context, ...props }, ref) {
   return (
-    <div {...props} className={context.listClassName} ref={ref} role="list">
+    <div
+      {...props}
+      className={context.listClassName}
+      data-planner-blank-space=""
+      ref={ref}
+      role="list"
+    >
       {children}
     </div>
   )
@@ -145,6 +151,7 @@ export function VirtualizedList<Item>({
       context={context}
       data={data}
       data-scroll-container="true"
+      data-planner-blank-space=""
       data-testid={testId}
       defaultItemHeight={defaultItemHeight}
       heightEstimates={heightEstimates}
